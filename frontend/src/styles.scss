@@ -1,4 +1,5 @@
 /* AgriGenius global styles. Mobile-first; colours meet WCAG AA contrast on white. */
+@use '@fontsource-variable/inter';
 :root {
   --green-dark: #1b5e20;
   --green-leaf: #43a047;
@@ -25,8 +26,14 @@
   --grad-primary: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
   --grad-primary-hover: linear-gradient(135deg, #388e3c 0%, #1b5e20 100%);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu',
-    'Noto Sans Kannada', 'Noto Sans Tamil', sans-serif;
+  /* Apple-style type: SF Pro on Apple devices, Inter (self-hosted, OFL) everywhere else.
+     Indic scripts fall through to the Noto families for Hindi, Telugu, Kannada and Tamil. */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Inter', 'Segoe UI Variable Text',
+    'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Tamil', system-ui,
+    sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', 'Inter',
+    'Segoe UI Variable Display', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Kannada',
+    'Noto Sans Tamil', system-ui, sans-serif;
 }
 
 *,
@@ -1499,4 +1506,41 @@ main {
   .lang-switch select {
     max-width: 8.5rem;
   }
+}
+
+/* ---------- Typography (Apple-inspired) ---------- */
+body {
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.006em;
+}
+h1,
+h2,
+h3,
+legend,
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+h1 {
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+h2 {
+  font-weight: 650;
+}
+.btn,
+.tab,
+.mainnav a,
+label {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.muted,
+.hint {
+  letter-spacing: 0;
 }
