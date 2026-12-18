@@ -14,9 +14,17 @@
   --error-ink: #8a1c1c;
   --info-bg: #e3f2fd;
   --focus: #ffb300;
-  --radius: 10px;
+  --radius: 16px;
+  --radius-sm: 10px;
   --space: 1rem;
-  --shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  --shadow: 0 1px 2px rgb(27 94 32 / 0.06), 0 8px 24px -6px rgb(27 94 32 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(27 94 32 / 0.08), 0 18px 40px -10px rgb(27 94 32 / 0.32);
+  --glass: rgb(255 255 255 / 0.84);
+  --glass-strong: rgb(255 255 255 / 0.93);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --grad-primary: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+  --grad-primary-hover: linear-gradient(135deg, #388e3c 0%, #1b5e20 100%);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu',
     'Noto Sans Kannada', 'Noto Sans Tamil', sans-serif;
 }
@@ -37,7 +45,22 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--ink);
-  background: var(--green-tint);
+  min-height: 100vh;
+  /* Illustrated farm scene behind the whole app (public/backgrounds/farm-scene.svg). */
+  background: var(--green-tint) url('/backgrounds/farm-scene.svg') center bottom / cover no-repeat fixed;
+}
+/* Sign-in and sign-up screens show a real farm photo instead (Unsplash License, see public/backgrounds/CREDITS.md). */
+body:has(.auth-card) {
+  background:
+    linear-gradient(160deg, rgb(10 40 14 / 0.55), rgb(10 40 14 / 0.25) 55%, rgb(10 40 14 / 0.6)),
+    url('/backgrounds/auth-fields.webp') center / cover no-repeat fixed,
+    #1b5e20;
+}
+body:has(.auth-register) {
+  background:
+    linear-gradient(160deg, rgb(10 40 14 / 0.55), rgb(10 40 14 / 0.25) 55%, rgb(10 40 14 / 0.6)),
+    url('/backgrounds/auth-ploughing.webp') center 35% / cover no-repeat fixed,
+    #1b5e20;
 }
 
 h1 {
@@ -86,15 +109,27 @@ a {
   top: 0.5rem;
 }
 
-/* ---------- Top bar ---------- */
+/* ---------- Top bar (floating glass bar) ---------- */
 .topbar {
+  position: sticky;
+  top: 0.6rem;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding: 0.6rem 1rem;
-  background: var(--green-dark);
+  max-width: 1160px;
+  margin: 0.6rem auto 0;
+  padding: 0.55rem 0.9rem;
+  width: calc(100% - 1.2rem);
+  background: rgb(27 94 32 / 0.9);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px -10px rgb(10 40 14 / 0.55);
   color: var(--white);
+  animation: drop-in 0.5s var(--ease) both;
 }
 .topbar a,
 .topbar button {
@@ -983,4 +1018,485 @@ app-notification-bell {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* =====================================================================
+   Visual layer: floating glass surfaces, motion and interactive controls.
+   Kept separate so the base rules above stay readable. Motion is turned off
+   by the prefers-reduced-motion rule above.
+   ===================================================================== */
+
+/* ---------- Motion ---------- */
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(220%) skewX(-20deg); }
+}
+
+main {
+  padding: 1.25rem 1rem 3rem;
+}
+/* Every page's direct content rises in, slightly staggered. */
+main > * > * {
+  animation: rise-in 0.55s var(--ease) both;
+}
+main > * > *:nth-child(2) { animation-delay: 0.05s; }
+main > * > *:nth-child(3) { animation-delay: 0.1s; }
+main > * > *:nth-child(4) { animation-delay: 0.15s; }
+main > * > *:nth-child(5) { animation-delay: 0.2s; }
+main > * > *:nth-child(n + 6) { animation-delay: 0.25s; }
+
+/* Page titles sit on the scene, so give them a soft glow for legibility. */
+main h1 {
+  font-size: clamp(1.55rem, 1.2rem + 1.2vw, 2.1rem);
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.9), 0 0 18px rgb(255 255 255 / 0.85);
+}
+
+/* ---------- Top bar details ---------- */
+.brand {
+  font-size: 1.2rem;
+  letter-spacing: 0.01em;
+}
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.16);
+  transition: transform 0.4s var(--ease);
+}
+.brand:hover .brand-mark {
+  transform: rotate(-12deg) scale(1.08);
+}
+.mainnav a {
+  position: relative;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 500;
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.mainnav a:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.mainnav a.active {
+  background: rgb(255 255 255 / 0.95);
+  color: var(--green-dark);
+  box-shadow: 0 4px 14px -4px rgb(0 0 0 / 0.35);
+}
+.menu-toggle,
+.bell-button,
+.topbar .btn-ghost {
+  border-radius: 999px;
+  border-color: rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.08);
+  transition: background 0.25s var(--ease), transform 0.2s var(--ease);
+}
+.menu-toggle:hover,
+.bell-button:hover,
+.topbar .btn-ghost:hover {
+  background: rgb(255 255 255 / 0.2);
+  transform: translateY(-1px);
+}
+.lang-switch select {
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: rgb(255 255 255 / 0.92);
+  cursor: pointer;
+}
+.bell-badge {
+  box-shadow: 0 0 0 2px var(--green-dark);
+  animation: float-soft 2.4s ease-in-out infinite;
+}
+
+/* ---------- Floating glass surfaces ---------- */
+.card,
+.chat-main,
+.chat-sessions,
+.state-empty,
+.bell-panel {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card {
+  padding: 1.25rem 1.35rem;
+  margin: 1.1rem 0;
+  transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.card:hover {
+  box-shadow: var(--shadow-lift);
+}
+.card-warning {
+  background: rgb(255 248 225 / 0.92);
+  border-color: var(--warn-border);
+}
+.card-advisory {
+  border-left: 6px solid var(--green-leaf);
+}
+
+/* Interactive tiles float up on hover and press down on click. */
+.tiles {
+  gap: 1.1rem;
+}
+@media (min-width: 768px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+.tile,
+.stat,
+.reminder-item,
+.history-item.card {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+.tile {
+  padding: 1.25rem;
+  min-height: 10rem;
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(76 175 80 / 0.22), transparent 70%);
+  transition: transform 0.5s var(--ease);
+}
+.tile:hover,
+.stat:hover,
+.reminder-item:hover,
+.history-item.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: rgb(67 160 71 / 0.55);
+}
+.tile:hover::after {
+  transform: scale(1.5);
+}
+.tile:active,
+.stat:active {
+  transform: translateY(-1px) scale(0.99);
+}
+.tile-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  font-size: 1.6rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  transition: transform 0.4s var(--ease);
+}
+.tile:hover .tile-icon {
+  transform: translateY(-2px) rotate(-6deg) scale(1.06);
+}
+.stat {
+  border-radius: 14px;
+}
+.stat.active {
+  background: linear-gradient(135deg, rgb(232 245 233 / 0.97), rgb(200 230 201 / 0.95));
+  border: 1px solid var(--green-leaf);
+}
+.reminder-item {
+  border-left: 6px solid var(--green-leaf);
+}
+.reminder-item.is-overdue {
+  border-left-color: var(--error-ink);
+  background: rgb(255 250 250 / 0.92);
+}
+
+/* ---------- Buttons: smooth gradient pills ---------- */
+.btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.6rem 1.35rem;
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.3s var(--ease),
+    background 0.3s var(--ease),
+    color 0.2s var(--ease);
+}
+.btn:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+}
+.btn-primary {
+  background: var(--grad-primary);
+  box-shadow: 0 8px 20px -8px rgb(27 94 32 / 0.7);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--grad-primary-hover);
+  box-shadow: 0 12px 26px -8px rgb(27 94 32 / 0.75);
+}
+/* A light sweep across primary buttons on hover. */
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn-primary:hover:not(:disabled)::after {
+  animation: shine 0.8s var(--ease);
+}
+.btn-secondary {
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 4px 14px -6px rgb(27 94 32 / 0.35);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--green-tint);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgb(27 94 32 / 0.07);
+}
+.topbar .btn-ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.2);
+}
+.btn-danger {
+  background: linear-gradient(135deg, #b71c1c, #8a1c1c);
+  box-shadow: 0 8px 18px -8px rgb(138 28 28 / 0.7);
+}
+.tab {
+  background: rgb(255 255 255 / 0.85);
+  transition: background 0.25s var(--ease), transform 0.2s var(--ease), box-shadow 0.25s var(--ease);
+}
+.tab:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -8px rgb(27 94 32 / 0.5);
+}
+.tab.active {
+  background: var(--grad-primary);
+  box-shadow: 0 8px 18px -8px rgb(27 94 32 / 0.7);
+}
+.chip {
+  transition: transform 0.2s var(--ease);
+}
+a.chip:hover {
+  transform: translateY(-1px);
+}
+
+/* ---------- Forms ---------- */
+fieldset {
+  border-color: rgb(27 94 32 / 0.18);
+  background: rgb(255 255 255 / 0.5);
+}
+input,
+select,
+textarea {
+  border: 1px solid #b4c4b7;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.95);
+  transition: border-color 0.2s var(--ease), box-shadow 0.25s var(--ease), background 0.2s var(--ease);
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--green-leaf);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--green-leaf-text);
+  box-shadow: 0 0 0 4px rgb(67 160 71 / 0.22);
+  background: var(--white);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* ---------- Sign-in and sign-up ---------- */
+.auth-card {
+  max-width: 460px;
+  margin: clamp(1.5rem, 6vh, 4rem) auto;
+  padding: 1.75rem 1.6rem;
+  background: var(--glass-strong);
+  border-radius: 24px;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
+  animation: rise-in 0.7s var(--ease) both;
+}
+.auth-card:hover {
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
+}
+.auth-card h1 {
+  text-shadow: none;
+}
+.auth-card .btn-primary {
+  width: 100%;
+  padding-block: 0.75rem;
+  font-size: 1.05rem;
+}
+body:has(.auth-card) .topbar {
+  background: rgb(10 40 14 / 0.55);
+}
+
+/* ---------- Results and meters ---------- */
+.meter {
+  background: rgb(27 94 32 / 0.1);
+}
+.meter-fill {
+  background: linear-gradient(90deg, #66bb6a, #2e7d32);
+  transform-origin: left;
+  animation: grow 0.9s var(--ease) both;
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.status-banner {
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- Chat bubbles ---------- */
+.chat-main {
+  padding: 1rem;
+}
+.messages {
+  scroll-behavior: smooth;
+}
+.message {
+  border-radius: 18px;
+  box-shadow: 0 6px 16px -10px rgb(27 94 32 / 0.45);
+  animation: rise-in 0.35s var(--ease) both;
+}
+.message-USER {
+  border: none;
+  border-bottom-right-radius: 6px;
+  background: var(--grad-primary);
+  color: var(--white);
+}
+.message-USER a {
+  color: var(--white);
+}
+.message-ASSISTANT {
+  border-bottom-left-radius: 6px;
+  background: rgb(255 255 255 / 0.96);
+}
+.session-btn {
+  border-radius: 12px;
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.session-btn:hover {
+  background: rgb(67 160 71 / 0.12);
+  transform: translateX(2px);
+}
+.composer textarea {
+  border-radius: 16px;
+}
+
+/* ---------- Notification panel ---------- */
+.bell-panel {
+  background: var(--glass-strong);
+  border-radius: 18px;
+  animation: rise-in 0.3s var(--ease) both;
+}
+.bell-list li {
+  border-radius: 10px;
+  transition: background 0.2s var(--ease);
+}
+.bell-list li:hover {
+  background: rgb(67 160 71 / 0.1);
+}
+
+/* ---------- States ---------- */
+.state-error,
+.state-success,
+.notice {
+  border-radius: 14px;
+}
+.spinner {
+  border-top-color: var(--green-leaf);
+}
+
+/* ---------- Layout fixes for the floating bar and cards ---------- */
+.topbar {
+  width: calc(100% - 1.5rem);
+}
+.lang-switch select {
+  width: auto;
+  max-width: 9.5rem;
+  min-height: 2.4rem;
+}
+main {
+  max-width: 1200px;
+}
+.topbar {
+  max-width: 1200px;
+}
+@media (min-width: 1240px) {
+  .topbar {
+    flex-wrap: nowrap;
+  }
+  .mainnav,
+  .mainnav.open {
+    flex: 1;
+    justify-content: center;
+    gap: 0.15rem;
+  }
+  .mainnav a {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.97rem;
+    white-space: nowrap;
+  }
+  .topbar-actions {
+    margin-left: 0;
+    flex-shrink: 0;
+  }
+}
+.card > h2:first-child,
+.card > header:first-child h2,
+.card > h1:first-child {
+  margin-top: 0;
+}
+.topbar .btn,
+.menu-toggle {
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .topbar {
+    top: 0.4rem;
+    border-radius: 16px;
+  }
+  .topbar .btn-ghost {
+    padding: 0.45rem 0.9rem;
+  }
+  .lang-switch select {
+    max-width: 8.5rem;
+  }
 }

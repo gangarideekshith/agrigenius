@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustrated farm landscape">
+  <!-- AgriGenius illustrated background: morning sky, sun, rolling hills and crop rows. Original artwork. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3f4ff"/>
+      <stop offset="0.55" stop-color="#f3fbef"/>
+      <stop offset="1" stop-color="#fdf8e6"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c8"/>
+      <stop offset="0.6" stop-color="#ffe082"/>
+      <stop offset="1" stop-color="#ffe082" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9dfb5"/>
+      <stop offset="1" stop-color="#a5d6a7"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#81c784"/>
+      <stop offset="1" stop-color="#66bb6a"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4caf50"/>
+      <stop offset="1" stop-color="#2e7d32"/>
+    </linearGradient>
+    <linearGradient id="wheat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4d77a"/>
+      <stop offset="1" stop-color="#e2b84f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1240" cy="230" r="170" fill="url(#sun)"/>
+  <circle cx="1240" cy="230" r="62" fill="#ffe8a3"/>
+
+  <!-- clouds -->
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="260" cy="170" rx="95" ry="30"/>
+    <ellipse cx="320" cy="150" rx="70" ry="34"/>
+    <ellipse cx="760" cy="110" rx="80" ry="24"/>
+    <ellipse cx="815" cy="96" rx="52" ry="26"/>
+  </g>
+
+  <!-- far hills -->
+  <path d="M0 520 C 220 430 420 470 620 440 S 1040 380 1250 430 S 1500 470 1600 440 L1600 900 L0 900 Z" fill="url(#hillFar)"/>
+  <!-- trees on far hill -->
+  <g fill="#558b5a">
+    <circle cx="430" cy="452" r="18"/><rect x="427" y="460" width="6" height="18"/>
+    <circle cx="462" cy="458" r="13"/><rect x="460" y="463" width="5" height="14"/>
+    <circle cx="1130" cy="414" r="20"/><rect x="1127" y="424" width="6" height="18"/>
+  </g>
+
+  <!-- middle hills -->
+  <path d="M0 610 C 260 540 520 600 800 560 S 1300 520 1600 575 L1600 900 L0 900 Z" fill="url(#hillMid)"/>
+
+  <!-- wheat field on the right -->
+  <path d="M900 650 C 1100 610 1350 620 1600 640 L1600 900 L860 900 Z" fill="url(#wheat)"/>
+  <g stroke="#c9982f" stroke-width="3" opacity="0.55" fill="none">
+    <path d="M940 900 C 1010 780 1080 700 1150 650"/>
+    <path d="M1060 900 C 1120 790 1190 710 1260 645"/>
+    <path d="M1180 900 C 1230 800 1300 720 1370 640"/>
+    <path d="M1300 900 C 1340 810 1410 730 1480 642"/>
+    <path d="M1420 900 C 1450 820 1520 740 1600 660"/>
+  </g>
+
+  <!-- green crop field with rows on the left -->
+  <path d="M0 690 C 300 640 600 650 980 700 L 980 900 L0 900 Z" fill="url(#field)"/>
+  <g stroke="#a5d6a7" stroke-width="4" opacity="0.45" fill="none" stroke-linecap="round">
+    <path d="M60 900 C 160 800 260 730 380 690"/>
+    <path d="M220 900 C 300 800 400 730 520 685"/>
+    <path d="M380 900 C 450 805 540 735 660 690"/>
+    <path d="M540 900 C 600 810 690 745 800 700"/>
+    <path d="M700 900 C 750 820 830 760 930 712"/>
+  </g>
+
+  <!-- seedlings in the foreground -->
+  <g fill="#1b5e20" opacity="0.6">
+    <path d="M120 860 q 10 -30 0 -50 q -10 20 0 50 z"/>
+    <path d="M128 860 q 22 -18 30 -38 q -24 6 -30 38 z"/>
+    <path d="M300 880 q 10 -30 0 -50 q -10 20 0 50 z"/>
+    <path d="M308 880 q 22 -18 30 -38 q -24 6 -30 38 z"/>
+    <path d="M520 870 q 10 -30 0 -50 q -10 20 0 50 z"/>
+    <path d="M528 870 q 22 -18 30 -38 q -24 6 -30 38 z"/>
+  </g>
+</svg>
