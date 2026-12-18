@@ -152,7 +152,7 @@ agrigenius/
 ├─ .github/workflows/        backend-tests.yml, frontend-tests.yml, ml-service-tests.yml
 ├─ .claude/                  Claude Code commands and agent definitions
 ├─ infra/docker-compose.yml  PostgreSQL 17 + pgvector (loopback only)
-├─ knowledge/                knowledge-base manifest for the chatbot (no real documents yet)
+├─ knowledge/                chatbot knowledge base: manifest + 34 Wikipedia articles (en, te)
 ├─ backend/                  Spring Boot app (package com.agrigenius)
 │  └─ src/main/java/com/agrigenius/
 │     ├─ identity/           login, JWT issuing, throttling

@@ -186,7 +186,10 @@ public class SpringAiChatAssistant implements ChatAssistant {
                 blankToNull(answer.uncertainty()), model, in, out, cacheRead);
     }
 
-    /** Keeps only ids S1..Sn that exist in this turn's sources, de-duplicated, in citation order. */
+    /**
+     * Keeps only ids S1..Sn that exist in this turn's sources, in citation order. Several passages of the
+     * same document are listed once, so a farmer sees each source a single time.
+     */
     static List<SourceRef> validCitations(List<String> ids, List<RetrievedChunk> sources) {
         if (ids == null || ids.isEmpty() || sources.isEmpty()) {
             return List.of();
@@ -205,7 +208,10 @@ public class SpringAiChatAssistant implements ChatAssistant {
             if (index < sources.size() && !seen.contains(index)) {
                 seen.add(index);
                 RetrievedChunk s = sources.get(index);
-                out.add(new SourceRef(s.title(), s.publisher(), s.url(), s.licence()));
+                SourceRef ref = new SourceRef(s.title(), s.publisher(), s.url(), s.licence());
+                if (!out.contains(ref)) {
+                    out.add(ref);
+                }
             }
         }
         return List.copyOf(out);
