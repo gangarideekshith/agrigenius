@@ -52,7 +52,7 @@ class ChatProviderSelectionTest {
     void openAiCompatibleProviderSuchAsGeminiStartsWithItsOwnBaseUrl() {
         runner.withPropertyValues("spring.ai.model.chat=openai", "spring.ai.openai.api-key=test-key-not-real",
                         "spring.ai.openai.base-url=https://generativelanguage.googleapis.com/v1beta/openai",
-                        "spring.ai.openai.chat.options.model=gemini-2.5-flash")
+                        "spring.ai.openai.chat.options.model=gemini-3.5-flash-lite")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).hasSingleBean(OpenAiChatModel.class);

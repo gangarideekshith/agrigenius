@@ -278,7 +278,14 @@ export class ChatPage implements OnInit {
       .pipe(finalize(() => this.pending.set(false)))
       .subscribe({
         next: (response) => {
-          this.messages.update((list) => [...list, response.userMessage, response.assistantMessage]);
+          const asked: ChatMessage = { ...response.userMessage, role: 'USER', status: 'OK', sources: [], toolsUsed: [] };
+          const answer: ChatMessage = {
+            ...response.assistantMessage,
+            role: 'ASSISTANT',
+            sources: response.assistantMessage.sources ?? [],
+            toolsUsed: response.assistantMessage.toolsUsed ?? [],
+          };
+          this.messages.update((list) => [...list, asked, answer]);
           this.remaining.set(response.usage?.remainingMessagesToday ?? null);
           this.draft.set('');
           this.sessions.update((list) =>

@@ -91,7 +91,7 @@ The chatbot uses **OpenAI (ChatGPT)** and is **off** unless `CHAT_PROVIDER=opena
 | Variable | Default | Purpose |
 |---|---|---|
 | `CHAT_PROVIDER` | `none` | `openai` turns the chatbot on |
-| `CHAT_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible API. **Free option:** Google Gemini, `https://generativelanguage.googleapis.com/v1beta/openai` with a free key from aistudio.google.com/apikey, `CHAT_MODEL=gemini-2.5-flash`, `CHAT_EFFORT=none` (free tier: daily limits; Google may use free-tier prompts to improve its products). |
+| `CHAT_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible API. **Free option:** Google Gemini, `https://generativelanguage.googleapis.com/v1beta/openai` with a free key from aistudio.google.com/apikey, `CHAT_MODEL=gemini-3.5-flash-lite`, `CHAT_EFFORT=none` (free tier: daily limits; Google may use free-tier prompts to improve its products). |
 | `CHAT_API_KEY` | empty | Key for the provider at `CHAT_BASE_URL`; falls back to `OPENAI_API_KEY`. Backend only. |
 | `OPENAI_API_KEY` | empty (chat disabled) | OpenAI API key (from platform.openai.com/api-keys) used by Spring AI. Backend only. |
 | `CHAT_MODEL` | `gpt-5.4-mini` | OpenAI model id; any chat model with tool calling works (owner's choice, ADR-0006). |

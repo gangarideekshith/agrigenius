@@ -1411,6 +1411,11 @@ body:has(.auth-card) .topbar {
 .message-USER a {
   color: var(--white);
 }
+/* The "You · time" line sits on the green bubble: keep it light and readable (AA on #1b5e20). */
+.message-USER header,
+.message-USER .muted {
+  color: rgb(255 255 255 / 0.85);
+}
 .message-ASSISTANT {
   border-bottom-left-radius: 6px;
   background: rgb(255 255 255 / 0.96);

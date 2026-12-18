@@ -56,7 +56,7 @@ A4. Secrets. Open C:\dev\agrigenius\.env in VS Code and check these lines exist
       CHAT_PROVIDER=openai
       CHAT_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
       CHAT_API_KEY=<your Gemini key>
-      CHAT_MODEL=gemini-2.5-flash
+      CHAT_MODEL=gemini-3.5-flash-lite
       CHAT_EFFORT=none
 
     Or use paid ChatGPT (costs a little per question).
