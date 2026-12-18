@@ -59,6 +59,15 @@ A4. Secrets. Open C:\dev\agrigenius\.env in VS Code and check these lines exist
       CHAT_MODEL=gemini-3.5-flash-lite
       CHAT_EFFORT=none
 
+    Farming knowledge for the chatbot (run once per database, about 2 minutes,
+    in a separate window while the database is running):
+
+      cd C:\dev\agrigenius\backend
+      .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,ingest"
+
+    It loads the 34 Wikipedia articles in the knowledge folder (English and
+    Telugu). Without it, farming questions get "no verified information".
+
     Or use paid ChatGPT (costs a little per question).
     Create an API key at https://platform.openai.com/api-keys (it starts with
     sk-; a ChatGPT Plus subscription does not include API use, so add a small
