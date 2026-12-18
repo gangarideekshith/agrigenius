@@ -86,13 +86,14 @@ Generate `JWT_SECRET` (48 random bytes, base64):
 
 ### Agriculture chatbot (optional LLM provider; ADR-0006)
 
-The chatbot is **off** unless `ANTHROPIC_API_KEY` is set: chat endpoints then return `503 CHAT_DISABLED` and everything else works. The key is read only by the backend; never put it in Angular config, logs or committed files.
+The chatbot uses **OpenAI (ChatGPT)** and is **off** unless `CHAT_PROVIDER=openai` and `OPENAI_API_KEY` are set: chat endpoints then return `503 CHAT_DISABLED` and everything else works. The key is read only by the backend; never put it in Angular config, logs or committed files.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | empty (chat disabled) | Anthropic API key used by Spring AI. Backend only. |
-| `CHAT_MODEL` | `claude-opus-5-5` | Claude model id. Cheaper options (`claude-sonnet-5-5`, `claude-haiku-5-5`) are the owner's choice (ADR-0006 cost table). |
-| `CHAT_EFFORT` | `low` | Model effort level |
+| `CHAT_PROVIDER` | `none` | `openai` turns the chatbot on |
+| `OPENAI_API_KEY` | empty (chat disabled) | OpenAI API key (from platform.openai.com/api-keys) used by Spring AI. Backend only. |
+| `CHAT_MODEL` | `gpt-5-mini` | OpenAI model id; any chat model with tool calling works (owner's choice, ADR-0006). |
+| `CHAT_EFFORT` | `low` | Reasoning effort (`none`, `minimal`, `low`, `medium`, `high`); use `none` for models without reasoning effort |
 | `CHAT_MAX_OUTPUT_TOKENS` | `1024` | Maximum tokens per answer |
 | `CHAT_MESSAGES_PER_10_MIN` | `20` | Per-farmer short-term limit (429 `TOO_MANY_REQUESTS`) |
 | `CHAT_DAILY_MESSAGE_LIMIT` | `40` | Per-farmer daily limit (429 `CHAT_DAILY_LIMIT_REACHED`) |
@@ -106,7 +107,7 @@ Knowledge ingestion (planned, verify): reads `knowledge/manifest.yaml`, refuses 
 cd backend; ./mvnw spring-boot:run "-Dspring-boot.run.profiles=local,ingest"
 ```
 
-Live-model tests are **opt-in** (JUnit tag `live-llm`), excluded from `./mvnw verify` and CI, need `ANTHROPIC_API_KEY`, and **cost money** (about $1 approved for the first spike and evaluation, decision C8). Run them only with the owner's approval.
+Live-model tests are **opt-in** (JUnit tag `live-llm`), excluded from `./mvnw verify` and CI, need `OPENAI_API_KEY`, and **cost money** (about $1 approved for the first spike and evaluation, decision C8). Run them only with the owner's approval.
 
 ### Reminders scheduler (optional overrides)
 

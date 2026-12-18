@@ -64,8 +64,8 @@ All three CI jobs passed on PRs #8 and #9.
 |---|---|---|---|
 | Backend language | Java | **21** | `backend/pom.xml` (`java.version`) |
 | Backend framework | Spring Boot | **4.1.2** | `backend/pom.xml` parent (ADR-0002) |
-| AI integration | Spring AI | **2.0.2** (Anthropic starter, pgvector store) | `backend/pom.xml` |
-| Anthropic SDK | `anthropic-java-core` | 2.72.0, pinned by Spring AI | transitive |
+| AI integration | Spring AI | **2.0.2** (OpenAI starter, pgvector store) | `backend/pom.xml` |
+| OpenAI SDK | `openai-java-core` | 4.80.0, pinned by Spring AI | transitive |
 | API docs | springdoc-openapi | **3.2.0** | `backend/pom.xml` |
 | Build tool | Maven (via Maven Wrapper 3.3.4) | **3.9.16** | `backend/.mvn/wrapper/maven-wrapper.properties` |
 | ORM / migrations | Hibernate 7 (JPA, `ddl-auto: validate`), Flyway | managed by Boot 4.1.2 | `application.yml` |
@@ -73,7 +73,7 @@ All three CI jobs passed on PRs #8 and #9.
 | Backend tests | JUnit 6, Mockito, MockMvc, Testcontainers (`pgvector/pgvector:0.8.7-pg17`) | managed by Boot | `backend/src/test` |
 | Database | PostgreSQL + pgvector | **17** + **0.8.7** (`pgvector/pgvector:0.8.7-pg17`) | `infra/docker-compose.yml` |
 | Embeddings | `intfloat/multilingual-e5-small` ONNX (384 dims), run in-process | pinned HF commit `614241f6`, SHA-256 checked | ADR-0006 |
-| Chat model | Claude `claude-opus-5-5`, effort `low` (configurable via `CHAT_MODEL`) | — | ADR-0006 |
+| Chat model | OpenAI `gpt-5-mini`, reasoning effort `low` (configurable via `CHAT_MODEL`, `CHAT_EFFORT`) | — | ADR-0006 |
 | Frontend framework | Angular (standalone, signals, OnPush default) | **22.2.6** (CLI/build **22.2.7**) | `frontend/package.json` |
 | Frontend language | TypeScript | **6.0.3** | `frontend/package.json` |
 | Reactive library | RxJS | **7.8.2** | `frontend/package.json` |
@@ -116,7 +116,7 @@ Browser ── Angular 22 single-page app (frontend/, dev :4200; production on V
         ├─ Spring Security: stateless, deny-by-default, role FARMER, ownership checked in services
         ├─ JPA/Hibernate (validate) + Flyway ──► PostgreSQL 17 + pgvector 0.8.7 (Docker, 127.0.0.1:5432)
         ├─ RestClient + X-Internal-Api-Key ──► FastAPI ML service (ml-service/, 127.0.0.1:8001, private)
-        ├─ Spring AI 2.0.2 ──► Anthropic Claude (optional; chat is off without ANTHROPIC_API_KEY)
+        ├─ Spring AI 2.0.2 ──► OpenAI ChatGPT (optional; chat is off without OPENAI_API_KEY)
         │                └─► in-process multilingual-e5-small ONNX embeddings (optional)
         └─ @Scheduled reminder scanner (every minute) ──► notifications table
 ```
@@ -135,7 +135,7 @@ Browser ── Angular 22 single-page app (frontend/, dev :4200; production on V
 | 0003 | JWT authentication: HS256 access tokens, BCrypt, FARMER self-registration |
 | 0004 | Backend → ML service authentication: shared `X-Internal-Api-Key` (≥ 32 characters, constant-time check), loopback binding; mTLS later |
 | 0005 | Crop model and dataset: public Crop Recommendation dataset (Apache 2.0), Random Forest / XGBoost, `DEMO_PUBLIC_DATASET` label |
-| 0006 | LLM provider and RAG: Claude via Spring AI; in-process e5 embeddings; pgvector |
+| 0006 | LLM provider and RAG: OpenAI via Spring AI (switched from Claude on 2026-12-19); in-process e5 embeddings; pgvector |
 | 0007 | Prompt-injection and tool policy: read-only, farmer-scoped tools; retrieved text treated as untrusted |
 | 0008 | Angular frontend |
 
@@ -217,7 +217,7 @@ Backend modules follow `api` (controllers, DTOs) → `application` (services) �
 - Limit: 30 requests per user per hour.
 
 ### 6.3 AI agriculture chatbot — built, off until an API key is set
-- Spring AI with Claude (`claude-opus-5-5`, effort low, at most 1,024 output tokens), using RAG over pgvector with multilingual e5 embeddings.
+- Spring AI with OpenAI (`gpt-5-mini`, reasoning effort low, at most 1,024 output tokens), using RAG over pgvector with multilingual e5 embeddings.
 - Endpoints: `POST/GET /api/chat/sessions`, `GET/DELETE /api/chat/sessions/{id}`, `GET/POST /api/chat/sessions/{id}/messages`. Owner-only.
 - **Answer statuses:**
 
@@ -228,7 +228,7 @@ Backend modules follow `api` (controllers, DTOs) → `application` (services) �
   | REFUSED | The question is out of scope |
   | FAILED | The provider failed; the API returns `503 CHAT_PROVIDER_UNAVAILABLE` |
 
-- **Without `ANTHROPIC_API_KEY`, chat returns `503 CHAT_DISABLED` and stores nothing.**
+- **Without `CHAT_PROVIDER=openai` and `OPENAI_API_KEY`, chat returns `503 CHAT_DISABLED` and stores nothing.**
 - Tools are read-only and scoped to the farmer. They take no user id. Retrieved text and tool output are wrapped as untrusted data, and the injection test cases pass.
 - **Limits:**
   - 20 messages per 10 minutes and 40 per day per farmer
@@ -329,7 +329,7 @@ Planned for after farms CRUD, since it needs farm coordinates. The plan is in [`
 | Auth | `JWT_ISSUER`, `JWT_SECRET` (required, base64 of ≥ 32 bytes), `JWT_ACCESS_TOKEN_MINUTES`, `JWT_REFRESH_TOKEN_DAYS` (unused) |
 | Server | `SERVER_PORT`, `CORS_ALLOWED_ORIGINS`, `SPRING_PROFILES_ACTIVE` (not read from `.env`; pass it on the command line) |
 | ML service | `ML_SERVICE_BASE_URL`, `ML_SERVICE_CONNECT_TIMEOUT`, `ML_SERVICE_READ_TIMEOUT`, `ML_SERVICE_API_KEY` (required; must equal `ML_INTERNAL_API_KEY`) |
-| Chatbot | `CHAT_PROVIDER`, `ANTHROPIC_API_KEY`, `CHAT_MODEL`, `CHAT_EFFORT`, `CHAT_MAX_OUTPUT_TOKENS`, `CHAT_MESSAGES_PER_10_MIN`, `CHAT_DAILY_MESSAGE_LIMIT`, `CHAT_DAILY_TOKEN_BUDGET`, `CHAT_SIMILARITY_THRESHOLD`, `EMBEDDING_PROVIDER`, `VECTOR_STORE_TYPE`, `EMBEDDING_MODEL_CACHE_DIR` |
+| Chatbot | `CHAT_PROVIDER`, `OPENAI_API_KEY`, `CHAT_MODEL`, `CHAT_EFFORT`, `CHAT_MAX_OUTPUT_TOKENS`, `CHAT_MESSAGES_PER_10_MIN`, `CHAT_DAILY_MESSAGE_LIMIT`, `CHAT_DAILY_TOKEN_BUDGET`, `CHAT_SIMILARITY_THRESHOLD`, `EMBEDDING_PROVIDER`, `VECTOR_STORE_TYPE`, `EMBEDDING_MODEL_CACHE_DIR` |
 | Reminders | `REMINDER_SCANNER_ENABLED`, `REMINDER_SCAN_INTERVAL`, `REMINDER_DEFAULT_TIME_ZONE` |
 | Reserved for later | `WEATHER_API_KEY`, `LLM_PROVIDER`, `LLM_API_KEY`, `FIREBASE_CREDENTIALS_PATH` |
 
@@ -401,7 +401,7 @@ To make it work online you need to:
 |---|---|
 | Authentication (D1–D8) | Password recovery and refresh tokens **deferred**; login by mobile number; 30-minute token; one role per user; in-memory throttling, no lockout; register returns 201 without a token; `code` on every error; least-privilege DB role |
 | Crop recommendation (Q1–Q8) | Public dataset labelled demo; farms CRUD deferred (`farm_id` nullable); unused inputs stored but listed as not used; weather typed in by the farmer until the weather module exists; no economics; shared internal API key; confidence thresholds 0.60 / 0.30 |
-| Chatbot (C1–C9) | Claude via Spring AI (`claude-opus-5-5`, effort low); in-process e5 embeddings; owner chooses knowledge sources with a licence allowlist; non-streaming JSON; only general, sourced fertilizer and market information; weather tool comes with M4; chat text goes to Anthropic (disclosure needed); about $1 approved for live tests; limits 20 per 10 minutes, 40 per day, 1,024 tokens |
+| Chatbot (C1–C9) | OpenAI via Spring AI (`gpt-5-mini`, reasoning effort low; switched from Claude 2026-12-19); in-process e5 embeddings; owner chooses knowledge sources with a licence allowlist; non-streaming JSON; only general, sourced fertilizer and market information; weather tool comes with M4; chat text goes to OpenAI (disclosure needed); about $1 approved for live tests; limits 20 per 10 minutes, 40 per day, 1,024 tokens |
 
 Full tables: [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
@@ -411,7 +411,7 @@ Full tables: [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 ### What is missing or limited
 1. **Backend not hosted.** The live website has no working API (§12).
-2. **Chatbot is off.** It needs `ANTHROPIC_API_KEY`, a live evaluation, real knowledge documents with approved licences, and a tuned similarity threshold.
+2. **Chatbot is off.** It needs `OPENAI_API_KEY`, a live evaluation, real knowledge documents with approved licences, and a tuned similarity threshold.
 3. **Phase 1 items not built:**
    - farms and plots CRUD (needed by weather)
    - password recovery
@@ -429,7 +429,7 @@ Full tables: [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 ### Recommended next steps
 1. Decide where to host the backend, database and ML service, then connect the Vercel site to it.
-2. Add `ANTHROPIC_API_KEY`, run the live chatbot check, choose knowledge sources and ingest them.
+2. Add `OPENAI_API_KEY`, run the live chatbot check, choose knowledge sources and ingest them.
 3. Build farms and plots CRUD, then weather forecast and alerts, which closes Phase 1. Password recovery and refresh tokens follow.
 4. Add a browser end-to-end test of the main farmer journey.
 5. Hold the Phase 1 exit review with the owner, then follow the Phase 2 plan. Its order is: weather → lifecycle → expenses → soil → irrigation → market → disease.

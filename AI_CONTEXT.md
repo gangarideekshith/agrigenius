@@ -19,7 +19,7 @@
 **Built and working:**
 - farmer registration, login (JWT) and profile view and edit
 - AI crop recommendation (ML model)
-- AI agriculture chatbot with RAG; **disabled until `ANTHROPIC_API_KEY` is set**
+- AI agriculture chatbot with RAG; uses OpenAI (ChatGPT); **disabled until `CHAT_PROVIDER=openai` and `OPENAI_API_KEY` are set**
 - reminders and alarms with in-app notifications
 - Angular UI for all of these
 
@@ -36,10 +36,10 @@
 | Part | Stack |
 |---|---|
 | Frontend | Angular **22.2.6** (CLI/build 22.2.7), TypeScript **6.0.3**, RxJS **7.8.2**, Vitest **5.1.0** + jsdom 30.1.3, Prettier 3.10.1, npm **11.17.0**, Node **24** |
-| Backend | Java **21**, Spring Boot **4.1.2**, Spring AI **2.0.2** (Anthropic starter + pgvector store), springdoc-openapi **3.2.0**, Maven **3.9.16** via wrapper, Hibernate 7 (validate only), Flyway, Spring Security OAuth2 Resource Server (HS256 JWT), BCrypt 12, JUnit 6 + Mockito + Testcontainers |
+| Backend | Java **21**, Spring Boot **4.1.2**, Spring AI **2.0.2** (OpenAI starter + pgvector store), springdoc-openapi **3.2.0**, Maven **3.9.16** via wrapper, Hibernate 7 (validate only), Flyway, Spring Security OAuth2 Resource Server (HS256 JWT), BCrypt 12, JUnit 6 + Mockito + Testcontainers |
 | ML service | Python **3.12**, FastAPI **0.163.1**, Uvicorn 0.54.0, pydantic 2.14.3, pydantic-settings 2.16.3, scikit-learn **1.9.1**, XGBoost **3.4.1**, NumPy 2.5.5, pandas 3.1.1, pytest 9.2.0 |
 | Database | PostgreSQL **17** + pgvector **0.8.7** (Docker image `pgvector/pgvector:0.8.7-pg17`) |
-| AI | Claude `claude-opus-5-5` (effort low) through Spring AI; embeddings `intfloat/multilingual-e5-small` ONNX (384 dims), run inside the backend |
+| AI | OpenAI `gpt-5-mini` (reasoning effort low, `CHAT_MODEL`) through Spring AI; embeddings `intfloat/multilingual-e5-small` ONNX (384 dims), run inside the backend |
 | CI | GitHub Actions: backend `mvn verify`, frontend tests + build, ML pytest + dataset checksum + retrain |
 | Hosting | Website only, on Vercel: https://agrigenius-six.vercel.app (`frontend/vercel.json`). **Backend, database and ML service are not hosted anywhere yet.** |
 
@@ -52,7 +52,7 @@ Do not upgrade major versions or swap frameworks without explaining the impact a
 ```
 Angular SPA ──/api (JWT)──► Spring Boot modular monolith ──► PostgreSQL + pgvector
                                  ├──(X-Internal-Api-Key)──► FastAPI ML service (private, 127.0.0.1:8001)
-                                 ├──► Anthropic Claude via Spring AI (optional)
+                                 ├──► OpenAI (ChatGPT) via Spring AI (optional)
                                  └──► @Scheduled reminder scanner → notifications
 ```
 
@@ -195,7 +195,7 @@ cd ml-service; .venv\Scripts\python.exe -m pytest -q   # 73 tests
 ## 9. Current state and known problems
 
 1. **The live site (Vercel) cannot sign in.** No backend is hosted. The frontend calls relative `/api`, so hosting the backend also needs a Vercel `/api` rewrite or an API base URL, plus CORS for the Vercel domain.
-2. **Chatbot is off.** It needs `ANTHROPIC_API_KEY`, a live evaluation (about $1 approved), real knowledge documents with approved licences, and a better `CHAT_SIMILARITY_THRESHOLD`.
+2. **Chatbot is off.** It needs `OPENAI_API_KEY`, a live evaluation (about $1 approved), real knowledge documents with approved licences, and a better `CHAT_SIMILARITY_THRESHOLD`.
 3. **Crop model is demo-only.** It uses a public dataset and is not field-validated.
 4. **Translations.** The `hi`, `te`, `kn` and `ta` strings are drafts. The reminder screens are English-only.
 5. **Reminders.** No push notifications when the browser is closed, no repeating reminders or snooze, and the crop is free text with no farm link.

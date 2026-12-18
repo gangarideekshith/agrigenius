@@ -8,7 +8,6 @@ import com.agrigenius.chat.application.ChatProviderUnavailableException;
 import com.agrigenius.chat.application.ChatTurn;
 import com.agrigenius.knowledge.application.KnowledgeRetriever;
 import com.agrigenius.knowledge.application.RetrievedChunk;
-import com.anthropic.models.messages.OutputConfig;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,10 +22,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.anthropic.AnthropicCacheOptions;
-import org.springframework.ai.anthropic.AnthropicCacheStrategy;
-import org.springframework.ai.anthropic.AnthropicChatModel;
-import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.metadata.Usage;
@@ -34,6 +29,8 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 
 /**
  * Answers one farmer turn with Spring AI's {@link ChatClient} (ADR-0006/0007): retrieval, a fixed
@@ -87,21 +84,22 @@ public class SpringAiChatAssistant implements ChatAssistant {
                 .tools(tools)
                 .toolContext(toolContext);
         // Spring AI 2.0 builds request options from chatModel.getOptions().mutate() and attaches tools only
-        // when that is a tool-calling builder (AnthropicChatOptions is). Anthropic-specific knobs merge on top.
-        if (chatModel instanceof AnthropicChatModel) {
-            spec = spec.options(anthropicOptions());
+        // when that is a tool-calling builder (OpenAiChatOptions is). OpenAI-specific knobs merge on top.
+        if (chatModel instanceof OpenAiChatModel && !"none".equals(effort)) {
+            spec = spec.options(openAiOptions());
         }
 
         ChatResponse response = callWithTimeout(spec);
         return toReply(turn.language(), response, sources, collector.names());
     }
 
-    /** Effort and adaptive thinking (Claude Opus 5.5 cannot disable thinking); cache the fixed system prompt and tools. */
-    private AnthropicChatOptions.Builder anthropicOptions() {
-        AnthropicChatOptions.Builder builder = AnthropicChatOptions.builder();
-        builder.effort(OutputConfig.Effort.of(effort));
-        builder.thinkingAdaptive();
-        builder.cacheOptions(AnthropicCacheOptions.builder().strategy(AnthropicCacheStrategy.SYSTEM_AND_TOOLS).build());
+    /**
+     * Reasoning effort for OpenAI reasoning models such as gpt-5-mini (lower is faster and cheaper).
+     * Set {@code CHAT_EFFORT=none} for a model that does not accept the parameter.
+     */
+    private OpenAiChatOptions.Builder openAiOptions() {
+        OpenAiChatOptions.Builder builder = OpenAiChatOptions.builder();
+        builder.reasoningEffort(effort);
         return builder;
     }
 

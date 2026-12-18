@@ -44,7 +44,7 @@ final class ScriptedChatModel implements ChatModel {
     }
 
     /**
-     * Like AnthropicChatModel, expose tool-calling options: ChatClient builds each request from
+     * Like OpenAiChatModel, expose tool-calling options: ChatClient builds each request from
      * {@code getOptions().mutate()} and attaches tools and tool context only to a tool-calling builder.
      */
     @Override

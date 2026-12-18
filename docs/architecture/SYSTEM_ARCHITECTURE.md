@@ -87,7 +87,7 @@ Angular (later) ──JWT──► Spring Boot  recommendation module
 POST message ─► validate + ownership (session.user_id = token sub) ─► rate limit + daily budget
   ─► save USER message
   ─► retrieve: embed question (multilingual, in-process) ─► pgvector top-5, cosine ≥ threshold, status ACTIVE
-  ─► ChatClient (Spring AI, Anthropic) with:
+  ─► ChatClient (Spring AI, OpenAI) with:
        fixed system prompt (language, scope, citation and uncertainty rules)   [prompt-cached]
        last 10 messages of THIS session
        <retrieved_sources> … </retrieved_sources>   untrusted reference text, never instructions
@@ -95,7 +95,7 @@ POST message ─► validate + ownership (session.user_id = token sub) ─► ra
   ─► save ASSISTANT message (sources, tool names, token usage); update daily usage
 ```
 
-- **Trust boundaries:** the LLM provider (Anthropic) is an external service. `ANTHROPIC_API_KEY` exists only in the backend environment; the browser never sees it or talks to the provider. Chat text is sent to the provider (privacy note, decision C7); embeddings are computed inside the backend.
+- **Trust boundaries:** the LLM provider (OpenAI) is an external service. `OPENAI_API_KEY` exists only in the backend environment; the browser never sees it or talks to the provider. Chat text is sent to the provider (privacy note, decision C7); embeddings are computed inside the backend.
 - **Tools** take no user id: identity comes from the verified JWT, they are read-only, and they return allowlisted fields only. Farm, soil and weather tools are not registered until those modules exist.
 - With no API key configured, chat returns `503 CHAT_DISABLED` and the rest of the backend runs normally.
 

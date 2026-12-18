@@ -1,6 +1,6 @@
 # ADR-0006: LLM provider, embeddings and RAG for the agriculture chatbot
 
-- Status: Accepted (decisions C1, C2, C4, C8, C9; 2026-11-17). Live spike **pending an `ANTHROPIC_API_KEY`**.
+- Status: Accepted (decisions C1, C2, C4, C8, C9; 2026-11-17). Provider changed to OpenAI on 2026-12-19 (see amendment); live check **pending an `OPENAI_API_KEY`**.
 
 ## Context
 
@@ -38,3 +38,12 @@ PROJECT_SPEC §3.3 requires a Spring AI chatbot with chat memory, tool calling a
 - 384-dimension output confirmed with the real model.
 - Cross-lingual sanity: Telugu and Hindi rice-pest questions score higher on an English rice passage than on unrelated text; in a full-app check paddy ranked first for en/hi/te queries.
 - **Threshold warning:** e5 scores unrelated text around 0.72–0.77, so the provisional `CHAT_SIMILARITY_THRESHOLD=0.75` lets weak matches through. Tune it on the gold set (or use a top-vs-rest margin) before relying on retrieval.
+
+## Amendment 2026-12-19: chat provider changed to OpenAI (ChatGPT)
+
+- **Decision (owner):** use OpenAI instead of Anthropic for the chat model, and remove Claude support. Embeddings, pgvector retrieval, chat memory, limits, tool policy (ADR-0007) and the JSON answer format are unchanged.
+- **How:** `spring-ai-starter-model-openai` 2.0.2 (wraps the official `openai-java-core` 4.80.0 SDK, which uses OkHttp) replaces the Anthropic starter. Settings: `CHAT_PROVIDER=openai`, `OPENAI_API_KEY`, `CHAT_MODEL` (default `gpt-5-mini`), `CHAT_EFFORT` (now OpenAI reasoning effort: `none | minimal | low | medium | high`; `none` sends no reasoning parameter, for models that do not accept it). `CHAT_MAX_OUTPUT_TOKENS` maps to `max_completion_tokens`.
+- **Starter side effects:** the OpenAI starter also auto-configures image, audio and moderation models whenever their `spring.ai.model.*` property is missing, which would demand a key at startup. `application.yml` sets them to `none`; `ChatProviderSelectionTest` guards this. The starter brings `spring-boot-starter-webclient` (Reactor Netty) onto the classpath; chat calls do not use it, and the NIO socket workaround in DEVELOPMENT.md already covers this machine.
+- **Removed:** Anthropic-only options (adaptive thinking, prompt caching of the system prompt and tools). OpenAI caches long repeated prompt prefixes automatically.
+- **Privacy (C7):** chat text now goes to OpenAI; disclosures name OpenAI.
+- **Still pending:** the live check and live evaluation, now with `OPENAI_API_KEY` (`LiveChatEvaluationTest`, tag `live-llm`).

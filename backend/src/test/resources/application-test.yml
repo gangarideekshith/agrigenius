@@ -4,6 +4,15 @@
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/not-used-in-tests
+  # application.yml also imports the developer's root .env; pin the AI switches so a local
+  # CHAT_PROVIDER / EMBEDDING_PROVIDER / VECTOR_STORE_TYPE never changes what tests start.
+  # Tests that need a provider set it themselves with @TestPropertySource (higher priority).
+  ai:
+    model:
+      chat: none
+      embedding: none
+    vectorstore:
+      type: none
   flyway:
     # PostgreSQLContainer's default superuser; Flyway runs migrations as the owner.
     user: test

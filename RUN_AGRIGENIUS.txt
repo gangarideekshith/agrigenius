@@ -49,10 +49,14 @@ A4. Secrets. Open C:\dev\agrigenius\.env in VS Code and check these lines exist
 
       ML_INTERNAL_API_KEY=<the same value as ML_SERVICE_API_KEY>
 
-    Optional - AI chat assistant (costs money per question). Add to the root .env:
+    Optional - AI chat assistant using ChatGPT (costs a little per question).
+    Create an API key at https://platform.openai.com/api-keys (it starts with
+    sk-; a ChatGPT Plus subscription does not include API use, so add a small
+    prepaid balance under Settings > Billing). Then add to the root .env:
 
-      CHAT_PROVIDER=anthropic
-      ANTHROPIC_API_KEY=<your Anthropic API key>
+      CHAT_PROVIDER=openai
+      OPENAI_API_KEY=<your OpenAI API key>
+      CHAT_MODEL=gpt-5-mini
 
     Without these two lines everything works, but the chat page says
     "The chat assistant is not configured yet".
