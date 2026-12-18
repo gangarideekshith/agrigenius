@@ -13,8 +13,8 @@
 - Deployment: the website is live on Vercel (https://agrigenius-six.vercel.app). The backend, database and ML service are not hosted, so sign-in does not work online yet.
 - Overview documents: `docs/PROJECT_HANDBOOK.md` (complete) and `AI_CONTEXT.md` (AI brief).
 - Current blockers:
-  - The chatbot now uses OpenAI (ChatGPT) instead of Claude (owner decision 2026-12-19, PR #10). `OPENAI_API_KEY` is not configured yet, so the live check and evaluation are pending.
-  - Knowledge sources still need the owner's choice (C3).
+  - The chatbot uses any OpenAI-compatible API (owner decision 2026-12-19, PR #10); it runs locally on the free Google Gemini tier (`gemini-3.5-flash-lite`). The formal live evaluation on the gold set and threshold tuning are still pending.
+  - Knowledge sources (C3): decided 2026-12-19, English + Telugu Wikipedia (CC BY-SA 4.0), 34 articles ingested locally (976 chunks). Indian institutional sources (Vikaspedia, TNAU, ICAR) still need written permission.
   - No backend hosting has been chosen.
   - The local machine needs the JVM socket-directory workaround (see DEVELOPMENT.md).
 
@@ -115,7 +115,7 @@
 |---|---|---|
 | C1 | Model | **Changed 2026-12-19:** OpenAI via Spring AI's OpenAI starter, `gpt-5.4-mini`, reasoning effort `low`; `CHAT_MODEL` configurable (owner's choice). Originally Claude `claude-opus-5-5` |
 | C2 | Embeddings | In-process ONNX `intfloat/multilingual-e5-small` (384 dims) via Spring AI Transformers |
-| C3 | Knowledge sources | Owner chooses the initial set. Licence allowlist: public domain, CC-BY-4.0, CC-BY-SA-4.0, GODL-India; FAO CC-BY-NC-SA only while non-commercial. Synthetic test corpus until then. |
+| C3 | Knowledge sources | **Decided 2026-12-19:** English + Telugu Wikipedia (CC BY-SA 4.0), fetched by `scripts/knowledge/fetch_wikipedia.py` into `knowledge/` (25 English, 9 Telugu articles; Telugu stubs under 1,500 characters skipped). Licence allowlist unchanged: public domain, CC-BY-4.0, CC-BY-SA-4.0, GODL-India; FAO CC-BY-NC-SA only while non-commercial. Wikipedia is general reference text, so answers still refer farmers to their KVK. |
 | C4 | Response mode | Non-streaming JSON in v1; SSE with the UI later |
 | C5 | Fertilizer and market questions | General, sourced information only; no field-specific doses or prices |
 | C6 | Weather | Chatbot first, without weather; the weather tool is added with M4 |
@@ -168,7 +168,7 @@
 - ~~Dataset licence~~ Resolved 2026-11-17: Apache 2.0 (Kaggle metadata); dataset committed with NOTICE and checksum; model 1.0.0 trained (artifact generated, not committed).
 - ~~Service-to-service authentication~~ Done in M3 (ADR-0004 implemented: shared `X-Internal-Api-Key`, constant-time check, loopback binding).
 - **`OPENAI_API_KEY` not configured:** the live check (Spring AI 2.0.2 + `gpt-5.4-mini`) and the first live evaluation are pending; about $1 is approved (C8).
-- **Knowledge sources:** the owner chooses the initial documents and licences (C3); a labelled synthetic corpus is used until then.
+- **Knowledge sources:** English + Telugu Wikipedia (C3, decided 2026-12-19). Add Indian institutional sources once their licence or written permission is confirmed.
 - Local `.env` files need the shared `ML_SERVICE_API_KEY` (root) / `ML_INTERNAL_API_KEY` (`ml-service/.env`) to run M3 locally (see DEVELOPMENT.md).
 - Deferred by approved decisions: farm CRUD and profile update (Q2), economics (Q5), password recovery and refresh tokens (D1), weather (C6). The Angular UI deferred by Q7 is now in progress.
 - Local `.env` must gain `JWT_SECRET`, `DB_USERNAME` and `DB_PASSWORD` before the backend starts (see DEVELOPMENT.md).
