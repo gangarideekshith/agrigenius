@@ -49,7 +49,17 @@ A4. Secrets. Open C:\dev\agrigenius\.env in VS Code and check these lines exist
 
       ML_INTERNAL_API_KEY=<the same value as ML_SERVICE_API_KEY>
 
-    Optional - AI chat assistant using ChatGPT (costs a little per question).
+    Optional - AI chat assistant, FREE with Google Gemini:
+    get a free key at https://aistudio.google.com/apikey (no card needed),
+    then add to the root .env:
+
+      CHAT_PROVIDER=openai
+      CHAT_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+      CHAT_API_KEY=<your Gemini key>
+      CHAT_MODEL=gemini-2.5-flash
+      CHAT_EFFORT=none
+
+    Or use paid ChatGPT (costs a little per question).
     Create an API key at https://platform.openai.com/api-keys (it starts with
     sk-; a ChatGPT Plus subscription does not include API use, so add a small
     prepaid balance under Settings > Billing). Then add to the root .env:

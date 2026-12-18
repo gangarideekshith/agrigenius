@@ -47,3 +47,9 @@ PROJECT_SPEC §3.3 requires a Spring AI chatbot with chat memory, tool calling a
 - **Removed:** Anthropic-only options (adaptive thinking, prompt caching of the system prompt and tools). OpenAI caches long repeated prompt prefixes automatically.
 - **Privacy (C7):** chat text now goes to OpenAI; disclosures name OpenAI.
 - **Still pending:** the live check and live evaluation, now with `OPENAI_API_KEY` (`LiveChatEvaluationTest`, tag `live-llm`).
+
+## Amendment 2026-12-19 (later): any OpenAI-compatible provider, free Gemini option
+
+- **Decision (owner):** the owner wants a free option. `CHAT_BASE_URL` (default `https://api.openai.com/v1`) and `CHAT_API_KEY` (falls back to `OPENAI_API_KEY`) let the same OpenAI client talk to any OpenAI-compatible API. The chosen free setup is **Google Gemini** through `https://generativelanguage.googleapis.com/v1beta/openai` with a free AI Studio key.
+- **Trade-offs:** the free tier has request limits; Google may use free-tier prompts and answers to improve its products, so the privacy disclosure (C7) must name Google when Gemini is used. Indian-language quality is good. A paid Gemini or OpenAI key removes both limits.
+- **No code path change:** the assistant, tools, citations and limits are the same; only the endpoint, key and model differ. `CHAT_EFFORT=none` is recommended for Gemini so no OpenAI-only parameter is sent.

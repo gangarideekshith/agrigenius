@@ -63,8 +63,12 @@ spring:
         speech: none
         transcription: none
       moderation: none
+    # OpenAI-compatible chat API. Defaults to OpenAI; set CHAT_BASE_URL to use another provider that
+    # speaks the same protocol, e.g. Google Gemini's free tier:
+    # https://generativelanguage.googleapis.com/v1beta/openai (with CHAT_MODEL=gemini-2.5-flash).
     openai:
-      api-key: ${OPENAI_API_KEY:}
+      api-key: ${CHAT_API_KEY:${OPENAI_API_KEY:}}
+      base-url: ${CHAT_BASE_URL:https://api.openai.com/v1}
       chat:
         options:
           model: ${CHAT_MODEL:gpt-5.4-mini}
