@@ -67,7 +67,7 @@ spring:
       api-key: ${OPENAI_API_KEY:}
       chat:
         options:
-          model: ${CHAT_MODEL:gpt-5-mini}
+          model: ${CHAT_MODEL:gpt-5.4-mini}
           max-completion-tokens: ${CHAT_MAX_OUTPUT_TOKENS:1024}
     vectorstore:
       type: ${VECTOR_STORE_TYPE:none}            # pgvector | none (needs EMBEDDING_PROVIDER=e5-onnx)

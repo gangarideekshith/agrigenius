@@ -113,7 +113,7 @@
 
 | # | Decision | Outcome |
 |---|---|---|
-| C1 | Model | **Changed 2026-12-19:** OpenAI via Spring AI's OpenAI starter, `gpt-5-mini`, reasoning effort `low`; `CHAT_MODEL` configurable (owner's choice). Originally Claude `claude-opus-5-5` |
+| C1 | Model | **Changed 2026-12-19:** OpenAI via Spring AI's OpenAI starter, `gpt-5.4-mini`, reasoning effort `low`; `CHAT_MODEL` configurable (owner's choice). Originally Claude `claude-opus-5-5` |
 | C2 | Embeddings | In-process ONNX `intfloat/multilingual-e5-small` (384 dims) via Spring AI Transformers |
 | C3 | Knowledge sources | Owner chooses the initial set. Licence allowlist: public domain, CC-BY-4.0, CC-BY-SA-4.0, GODL-India; FAO CC-BY-NC-SA only while non-commercial. Synthetic test corpus until then. |
 | C4 | Response mode | Non-streaming JSON in v1; SSE with the UI later |
@@ -167,7 +167,7 @@
 ## Blockers and decisions needed
 - ~~Dataset licence~~ Resolved 2026-11-17: Apache 2.0 (Kaggle metadata); dataset committed with NOTICE and checksum; model 1.0.0 trained (artifact generated, not committed).
 - ~~Service-to-service authentication~~ Done in M3 (ADR-0004 implemented: shared `X-Internal-Api-Key`, constant-time check, loopback binding).
-- **`OPENAI_API_KEY` not configured:** the live check (Spring AI 2.0.2 + `gpt-5-mini`) and the first live evaluation are pending; about $1 is approved (C8).
+- **`OPENAI_API_KEY` not configured:** the live check (Spring AI 2.0.2 + `gpt-5.4-mini`) and the first live evaluation are pending; about $1 is approved (C8).
 - **Knowledge sources:** the owner chooses the initial documents and licences (C3); a labelled synthetic corpus is used until then.
 - Local `.env` files need the shared `ML_SERVICE_API_KEY` (root) / `ML_INTERNAL_API_KEY` (`ml-service/.env`) to run M3 locally (see DEVELOPMENT.md).
 - Deferred by approved decisions: farm CRUD and profile update (Q2), economics (Q5), password recovery and refresh tokens (D1), weather (C6). The Angular UI deferred by Q7 is now in progress.

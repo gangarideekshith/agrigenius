@@ -94,7 +94,7 @@ public class SpringAiChatAssistant implements ChatAssistant {
     }
 
     /**
-     * Reasoning effort for OpenAI reasoning models such as gpt-5-mini (lower is faster and cheaper).
+     * Reasoning effort for OpenAI reasoning models such as gpt-5.4-mini (lower is faster and cheaper).
      * Set {@code CHAT_EFFORT=none} for a model that does not accept the parameter.
      */
     private OpenAiChatOptions.Builder openAiOptions() {

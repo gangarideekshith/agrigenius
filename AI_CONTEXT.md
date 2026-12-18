@@ -39,7 +39,7 @@
 | Backend | Java **21**, Spring Boot **4.1.2**, Spring AI **2.0.2** (OpenAI starter + pgvector store), springdoc-openapi **3.2.0**, Maven **3.9.16** via wrapper, Hibernate 7 (validate only), Flyway, Spring Security OAuth2 Resource Server (HS256 JWT), BCrypt 12, JUnit 6 + Mockito + Testcontainers |
 | ML service | Python **3.12**, FastAPI **0.163.1**, Uvicorn 0.54.0, pydantic 2.14.3, pydantic-settings 2.16.3, scikit-learn **1.9.1**, XGBoost **3.4.1**, NumPy 2.5.5, pandas 3.1.1, pytest 9.2.0 |
 | Database | PostgreSQL **17** + pgvector **0.8.7** (Docker image `pgvector/pgvector:0.8.7-pg17`) |
-| AI | OpenAI `gpt-5-mini` (reasoning effort low, `CHAT_MODEL`) through Spring AI; embeddings `intfloat/multilingual-e5-small` ONNX (384 dims), run inside the backend |
+| AI | OpenAI `gpt-5.4-mini` (reasoning effort low, `CHAT_MODEL`) through Spring AI; embeddings `intfloat/multilingual-e5-small` ONNX (384 dims), run inside the backend |
 | CI | GitHub Actions: backend `mvn verify`, frontend tests + build, ML pytest + dataset checksum + retrain |
 | Hosting | Website only, on Vercel: https://agrigenius-six.vercel.app (`frontend/vercel.json`). **Backend, database and ML service are not hosted anywhere yet.** |
 

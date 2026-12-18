@@ -56,7 +56,7 @@ A4. Secrets. Open C:\dev\agrigenius\.env in VS Code and check these lines exist
 
       CHAT_PROVIDER=openai
       OPENAI_API_KEY=<your OpenAI API key>
-      CHAT_MODEL=gpt-5-mini
+      CHAT_MODEL=gpt-5.4-mini
 
     Without these two lines everything works, but the chat page says
     "The chat assistant is not configured yet".

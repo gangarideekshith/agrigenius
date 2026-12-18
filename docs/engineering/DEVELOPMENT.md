@@ -92,7 +92,7 @@ The chatbot uses **OpenAI (ChatGPT)** and is **off** unless `CHAT_PROVIDER=opena
 |---|---|---|
 | `CHAT_PROVIDER` | `none` | `openai` turns the chatbot on |
 | `OPENAI_API_KEY` | empty (chat disabled) | OpenAI API key (from platform.openai.com/api-keys) used by Spring AI. Backend only. |
-| `CHAT_MODEL` | `gpt-5-mini` | OpenAI model id; any chat model with tool calling works (owner's choice, ADR-0006). |
+| `CHAT_MODEL` | `gpt-5.4-mini` | OpenAI model id; any chat model with tool calling works (owner's choice, ADR-0006). |
 | `CHAT_EFFORT` | `low` | Reasoning effort (`none`, `minimal`, `low`, `medium`, `high`); use `none` for models without reasoning effort |
 | `CHAT_MAX_OUTPUT_TOKENS` | `1024` | Maximum tokens per answer |
 | `CHAT_MESSAGES_PER_10_MIN` | `20` | Per-farmer short-term limit (429 `TOO_MANY_REQUESTS`) |

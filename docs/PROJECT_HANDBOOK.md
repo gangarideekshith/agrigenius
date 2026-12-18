@@ -73,7 +73,7 @@ All three CI jobs passed on PRs #8 and #9.
 | Backend tests | JUnit 6, Mockito, MockMvc, Testcontainers (`pgvector/pgvector:0.8.7-pg17`) | managed by Boot | `backend/src/test` |
 | Database | PostgreSQL + pgvector | **17** + **0.8.7** (`pgvector/pgvector:0.8.7-pg17`) | `infra/docker-compose.yml` |
 | Embeddings | `intfloat/multilingual-e5-small` ONNX (384 dims), run in-process | pinned HF commit `614241f6`, SHA-256 checked | ADR-0006 |
-| Chat model | OpenAI `gpt-5-mini`, reasoning effort `low` (configurable via `CHAT_MODEL`, `CHAT_EFFORT`) | — | ADR-0006 |
+| Chat model | OpenAI `gpt-5.4-mini`, reasoning effort `low` (configurable via `CHAT_MODEL`, `CHAT_EFFORT`) | — | ADR-0006 |
 | Frontend framework | Angular (standalone, signals, OnPush default) | **22.2.6** (CLI/build **22.2.7**) | `frontend/package.json` |
 | Frontend language | TypeScript | **6.0.3** | `frontend/package.json` |
 | Reactive library | RxJS | **7.8.2** | `frontend/package.json` |
@@ -217,7 +217,7 @@ Backend modules follow `api` (controllers, DTOs) → `application` (services) �
 - Limit: 30 requests per user per hour.
 
 ### 6.3 AI agriculture chatbot — built, off until an API key is set
-- Spring AI with OpenAI (`gpt-5-mini`, reasoning effort low, at most 1,024 output tokens), using RAG over pgvector with multilingual e5 embeddings.
+- Spring AI with OpenAI (`gpt-5.4-mini`, reasoning effort low, at most 1,024 output tokens), using RAG over pgvector with multilingual e5 embeddings.
 - Endpoints: `POST/GET /api/chat/sessions`, `GET/DELETE /api/chat/sessions/{id}`, `GET/POST /api/chat/sessions/{id}/messages`. Owner-only.
 - **Answer statuses:**
 
@@ -401,7 +401,7 @@ To make it work online you need to:
 |---|---|
 | Authentication (D1–D8) | Password recovery and refresh tokens **deferred**; login by mobile number; 30-minute token; one role per user; in-memory throttling, no lockout; register returns 201 without a token; `code` on every error; least-privilege DB role |
 | Crop recommendation (Q1–Q8) | Public dataset labelled demo; farms CRUD deferred (`farm_id` nullable); unused inputs stored but listed as not used; weather typed in by the farmer until the weather module exists; no economics; shared internal API key; confidence thresholds 0.60 / 0.30 |
-| Chatbot (C1–C9) | OpenAI via Spring AI (`gpt-5-mini`, reasoning effort low; switched from Claude 2026-12-19); in-process e5 embeddings; owner chooses knowledge sources with a licence allowlist; non-streaming JSON; only general, sourced fertilizer and market information; weather tool comes with M4; chat text goes to OpenAI (disclosure needed); about $1 approved for live tests; limits 20 per 10 minutes, 40 per day, 1,024 tokens |
+| Chatbot (C1–C9) | OpenAI via Spring AI (`gpt-5.4-mini`, reasoning effort low; switched from Claude 2026-12-19); in-process e5 embeddings; owner chooses knowledge sources with a licence allowlist; non-streaming JSON; only general, sourced fertilizer and market information; weather tool comes with M4; chat text goes to OpenAI (disclosure needed); about $1 approved for live tests; limits 20 per 10 minutes, 40 per day, 1,024 tokens |
 
 Full tables: [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
