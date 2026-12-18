@@ -166,7 +166,9 @@ Full contract and error codes: `docs/api/API_CONTRACT.md`.
 
 ## 8. How to run and test (Windows PowerShell, repo root `C:\dev\agrigenius`)
 
-**Run:**
+**One-click (Windows):** `Setup AgriGenius (first time).bat` once, then `Start AgriGenius.bat` / `Check AgriGenius.bat` / `Stop AgriGenius.bat` (scripts in `scripts/windows/`; beginner guide `docs/RUN_GUIDE.md`). The scripts set `JAVA_HOME` (JDK 21) and the Java temp-folder fix themselves, never print secrets, and `stop` never deletes data.
+
+**Run by hand:**
 
 ```powershell
 docker compose --env-file .env -f infra/docker-compose.yml up -d                  # database

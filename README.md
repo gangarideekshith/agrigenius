@@ -57,6 +57,8 @@ Start with `docs/PROJECT_HANDBOOK.md` (complete progress, versions, architecture
 
 ## Local setup
 
+**Easiest way (Windows, no coding needed):** follow [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md) (also as `RUN_AGRIGENIUS.txt` and `exports/AgriGenius_Run_Guide.pdf`). In short: install the tools, double-click `Setup AgriGenius (first time).bat` once, then use `Start AgriGenius.bat`, `Check AgriGenius.bat` and `Stop AgriGenius.bat`.
+
 Prerequisites depend on the modules being run: Git, Node/npm and Angular CLI, Java 21, Maven (or Maven Wrapper), PostgreSQL, Python 3 and pip; Docker Desktop is optional for local development.
 
 Check installed versions before creating projects:

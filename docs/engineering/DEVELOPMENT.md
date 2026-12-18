@@ -2,6 +2,8 @@
 
 This document must contain only commands verified against the actual repository and machine. Replace pending values after setup.
 
+Beginner, step-by-step version with one-click scripts and troubleshooting: [`docs/RUN_GUIDE.md`](../RUN_GUIDE.md). The scripts are in `scripts/windows/` (`setup.ps1`, `start.ps1`, `status.ps1`, `stop.ps1`), run by the `.bat` files in the repository root; verified 2026-12-19 (stop, start from stopped, start while running, setup on a set-up machine, fresh `.env` generation on a scratch copy).
+
 ## Environment baseline
 
 - OS: Windows 11 (verified)

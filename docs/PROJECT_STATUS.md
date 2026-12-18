@@ -12,6 +12,11 @@
   - CI passed: backend 386, frontend 73, ML 73 tests.
 - Deployment: the website is live on Vercel (https://agrigenius-six.vercel.app). The backend, database and ML service are not hosted, so sign-in does not work online yet.
 - Overview documents: `docs/PROJECT_HANDBOOK.md` (complete) and `AI_CONTEXT.md` (AI brief).
+- Update 2026-12-19:
+  - Merged PR #10: floating UI with farm backgrounds, Apple-style font, chatbot on any OpenAI-compatible API (free Gemini `gemini-3.5-flash-lite`), fix for empty chat bubbles.
+  - Open PR #11 (`feature/knowledge-corpus`, Auto-fix on): 34 English + Telugu Wikipedia articles for the chatbot (C3 decided).
+  - Branch `feature/run-guide` (own PR, builds on PR #11): beginner run guide `docs/RUN_GUIDE.md` (+ `RUN_AGRIGENIUS.txt`, `exports/AgriGenius_Run_Guide.pdf`), one-click Windows scripts (`*.bat` in the root, `scripts/windows/*.ps1`; verified), `.env.example` empty-default fix.
+  - Alarm/reminder feature: already complete since PR #8 (in-app alerts while the tab is open); documented for farmers in the run guide.
 - Current blockers:
   - The chatbot uses any OpenAI-compatible API (owner decision 2026-12-19, PR #10); it runs locally on the free Google Gemini tier (`gemini-3.5-flash-lite`). The formal live evaluation on the gold set and threshold tuning are still pending.
   - Knowledge sources (C3): decided 2026-12-19, English + Telugu Wikipedia (CC BY-SA 4.0), 34 articles ingested locally (976 chunks). Indian institutional sources (Vikaspedia, TNAU, ICAR) still need written permission.

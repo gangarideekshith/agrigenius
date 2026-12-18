@@ -424,7 +424,7 @@ Full tables: [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 8. **Testing gaps.** No browser end-to-end suite (Playwright/Cypress), automated accessibility audit or load tests.
 9. **Housekeeping:**
    - Old local branches and `worktree-agent-*` worktrees could be cleaned up.
-   - `RUN_AGRIGENIUS.txt` is an untracked personal run guide.
+   - `RUN_AGRIGENIUS.txt` is the plain-text copy of `docs/RUN_GUIDE.md` (beginner run guide with one-click scripts).
    - `docs/PROJECT_STATUS.md` needs its stage summary refreshed.
 
 ### Recommended next steps

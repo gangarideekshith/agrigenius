@@ -46,3 +46,6 @@ Thumbs.db
 
 # Trained model artifacts are generated locally/CI from the committed dataset, never committed (ADR-0005).
 ml-service/models/
+
+# Local run state of the Windows helper scripts (window ids, Java temp folder)
+.run/
