@@ -2,6 +2,8 @@
 
 This document must contain only commands verified against the actual repository and machine. Replace pending values after setup.
 
+Beginner, step-by-step version with one-click scripts and troubleshooting: [`docs/RUN_GUIDE.md`](../RUN_GUIDE.md). The scripts are in `scripts/windows/` (`setup.ps1`, `start.ps1`, `status.ps1`, `stop.ps1`), run by the `.bat` files in the repository root; verified 2026-12-19 (stop, start from stopped, start while running, setup on a set-up machine, fresh `.env` generation on a scratch copy).
+
 ## Environment baseline
 
 - OS: Windows 11 (verified)
@@ -103,7 +105,7 @@ The chatbot uses **OpenAI (ChatGPT)** and is **off** unless `CHAT_PROVIDER=opena
 | `CHAT_SIMILARITY_THRESHOLD` | to be tuned on the gold-question set | Minimum cosine similarity for a retrieved chunk; below it the answer is `NO_SOURCES` |
 | `EMBEDDING_MODEL_CACHE_DIR` | `${user.home}/.agrigenius/models` | Where the ONNX embedding model (`intfloat/multilingual-e5-small`) is cached. **The first start downloads it** (roughly 120–470 MB depending on the variant); later starts use the cache. |
 
-Knowledge ingestion (planned, verify): reads `knowledge/manifest.yaml`, refuses unlisted licences and checksum mismatches, and is idempotent.
+Knowledge ingestion (verified 2026-12-19: 34 documents, 976 chunks, about 2 minutes): reads `knowledge/manifest.yaml`, refuses unlisted licences and checksum mismatches, and is idempotent (a second run reports every document `unchanged`). Run it once on each new database, and again after `knowledge/` changes; the running backend picks up the new chunks without a restart. Needs `EMBEDDING_PROVIDER=e5-onnx` and `VECTOR_STORE_TYPE=pgvector`. The corpus is refreshed with `python scripts/knowledge/fetch_wikipedia.py` (see `knowledge/README.md`).
 
 ```powershell
 cd backend; ./mvnw spring-boot:run "-Dspring-boot.run.profiles=local,ingest"

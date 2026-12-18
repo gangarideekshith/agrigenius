@@ -51,6 +51,22 @@ class SpringAiChatAssistantTest {
     }
 
     @Test
+    void passagesFromTheSameDocumentAreListedAsOneSource() {
+        UUID doc = UUID.randomUUID();
+        List<RetrievedChunk> sameDocTwice = List.of(
+                new RetrievedChunk(doc, "Rabi crop (Wikipedia)", "Wikipedia contributors", "https://en.wikipedia.org/wiki/Rabi_crop",
+                        "CC-BY-SA-4.0", "VERIFIED_SOURCE", "Rabi crops are sown in winter.", 0.9),
+                new RetrievedChunk(doc, "Rabi crop (Wikipedia)", "Wikipedia contributors", "https://en.wikipedia.org/wiki/Rabi_crop",
+                        "CC-BY-SA-4.0", "VERIFIED_SOURCE", "Wheat is the main rabi crop.", 0.85),
+                new RetrievedChunk(UUID.randomUUID(), "Kharif crop (Wikipedia)", "Wikipedia contributors",
+                        "https://en.wikipedia.org/wiki/Kharif_crop", "CC-BY-SA-4.0", "VERIFIED_SOURCE", "Kharif is sown in June.", 0.8));
+
+        List<AssistantReply.SourceRef> cited = SpringAiChatAssistant.validCitations(List.of("S1", "S3", "S2"), sameDocTwice);
+
+        assertThat(cited).extracting(AssistantReply.SourceRef::title).containsExactly("Rabi crop (Wikipedia)", "Kharif crop (Wikipedia)");
+    }
+
+    @Test
     void okAnswerKeepsOnlyValidCitationsAndUsage() {
         ScriptedChatModel model = new ScriptedChatModel()
                 .replying(ScriptedChatModel.json("Likely brown spot. Confirm with your KVK.", List.of("S1", "S9", "s1"), false,

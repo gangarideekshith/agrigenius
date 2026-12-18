@@ -166,7 +166,9 @@ Full contract and error codes: `docs/api/API_CONTRACT.md`.
 
 ## 8. How to run and test (Windows PowerShell, repo root `C:\dev\agrigenius`)
 
-**Run:**
+**One-click (Windows):** `Setup AgriGenius (first time).bat` once, then `Start AgriGenius.bat` / `Check AgriGenius.bat` / `Stop AgriGenius.bat` (scripts in `scripts/windows/`; beginner guide `docs/RUN_GUIDE.md`). The scripts set `JAVA_HOME` (JDK 21) and the Java temp-folder fix themselves, never print secrets, and `stop` never deletes data.
+
+**Run by hand:**
 
 ```powershell
 docker compose --env-file .env -f infra/docker-compose.yml up -d                  # database
@@ -195,7 +197,7 @@ cd ml-service; .venv\Scripts\python.exe -m pytest -q   # 73 tests
 ## 9. Current state and known problems
 
 1. **The live site (Vercel) cannot sign in.** No backend is hosted. The frontend calls relative `/api`, so hosting the backend also needs a Vercel `/api` rewrite or an API base URL, plus CORS for the Vercel domain.
-2. **Chatbot is off.** It needs `OPENAI_API_KEY`, a live evaluation (about $1 approved), real knowledge documents with approved licences, and a better `CHAT_SIMILARITY_THRESHOLD`.
+2. **Chatbot works locally** on the free Gemini tier with 34 Wikipedia articles (English + Telugu, CC BY-SA 4.0) in `knowledge/`. Still needed: a live evaluation on the gold set, a tuned `CHAT_SIMILARITY_THRESHOLD`, and Indian institutional sources once licensed.
 3. **Crop model is demo-only.** It uses a public dataset and is not field-validated.
 4. **Translations.** The `hi`, `te`, `kn` and `ta` strings are drafts. The reminder screens are English-only.
 5. **Reminders.** No push notifications when the browser is closed, no repeating reminders or snooze, and the crop is free text with no farm link.
@@ -206,7 +208,7 @@ cd ml-service; .venv\Scripts\python.exe -m pytest -q   # 73 tests
 ## 10. Recommended next tasks (in order)
 
 1. Host the backend, PostgreSQL with pgvector, and the ML service, then connect the Vercel website to them.
-2. Turn on the chatbot: set the API key, run the live check, ingest licensed knowledge documents, and tune the threshold.
+2. Evaluate the chatbot on the gold set, tune the threshold, and add licensed Indian sources (Vikaspedia, TNAU, ICAR need permission).
 3. Build **farms and plots CRUD** (with coordinates), then **weather forecast and alerts**, which completes Phase 1. Password recovery and refresh tokens follow.
 4. Add a Playwright end-to-end test of the farmer journey.
 5. Hold the Phase 1 review with the owner. Phase 2 then goes in this order: weather → crop lifecycle → expenses → soil → irrigation → market → disease (designs in `docs/AGRI_GENIUS_FUTURE_ROADMAP.md`).

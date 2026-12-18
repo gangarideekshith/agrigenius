@@ -1,5 +1,13 @@
 # Agricultural knowledge corpus
 
+## Current corpus (owner decision C3, 2026-12-19)
+
+34 Wikipedia articles: 25 English (`wikipedia-en/`) and 9 Telugu (`wikipedia-te/`), licence CC BY-SA 4.0. Each file starts with its source URL, revision id, retrieval date and licence; the chatbot cites the article title, publisher, URL and licence with every answer. Text was converted to plain text and reference, link and gallery sections were removed (an adaptation, shared under the same licence). Telugu articles under 1,500 characters were skipped as stubs.
+
+Refresh or extend: edit the list in `scripts/knowledge/fetch_wikipedia.py`, run `python scripts/knowledge/fetch_wikipedia.py` from the repository root, review the diff, then ingest (command at the end of this file). `ApprovedCorpusManifestTest` fails if a file no longer matches its checksum. Files are stored byte-exact (`.gitattributes`: `knowledge/** -text`).
+
+Wikipedia is general reference text, not an official package of practices: prefer Indian institutional sources (Vikaspedia, TNAU, ICAR) once their licence or written permission is confirmed (see `docs/knowledge/CANDIDATE_SOURCES.md`).
+
 Reviewed source documents for the chatbot's retrieval-augmented generation (ADR-0006, ADR-0007). Ingestion reads `manifest.yaml` in this folder; a file not listed there is never ingested.
 
 ## `manifest.yaml`

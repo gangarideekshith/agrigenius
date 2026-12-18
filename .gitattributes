@@ -11,3 +11,6 @@ mvnw text eol=lf
 *.md text eol=lf
 # Datasets are checksummed byte-for-byte; never convert line endings.
 *.csv -text
+
+# Knowledge corpus: manifest checksums cover exact bytes, so never convert line endings.
+knowledge/** -text
