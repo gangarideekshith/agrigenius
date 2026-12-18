@@ -53,7 +53,7 @@ Start as a modular monolith. Split services only with a documented reason.
 
 ## Repository map
 
-See `docs/PROJECT_SPEC.md`, `docs/IMPLEMENTATION_PLAN.md`, and `CLAUDE.md`. Architecture decisions belong in `docs/architecture/decisions/`. API contracts belong in `docs/api/`. Database design and migrations belong in `docs/database/`. ML data/model cards belong in `docs/ml/`.
+Start with `docs/PROJECT_HANDBOOK.md` (complete progress, versions, architecture, run/test/deploy) and `AI_CONTEXT.md` (short brief to give any AI assistant). See also `docs/PROJECT_SPEC.md`, `docs/IMPLEMENTATION_PLAN.md`, and `CLAUDE.md`. Architecture decisions belong in `docs/architecture/decisions/`. API contracts belong in `docs/api/`. Database design and migrations belong in `docs/database/`. ML data/model cards belong in `docs/ml/`.
 
 ## Local setup
 

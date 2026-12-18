@@ -3,11 +3,20 @@
 > This is the source of truth for implementation status. Update it after every completed task. Do not mark work complete without test evidence.
 
 ## Current stage
-- Overall: Phase 1 – agriculture chatbot and Angular UI in progress
-- Active phase: Phase 1
-- Active milestone: M5 Agriculture chatbot, built before M4 weather by decision C6, plus the Angular UI (branch `feature/agriculture-chatbot`)
-- Last verified update: 2026-11-17 – AI crop recommendation merged (PR #4); backend and ML CI (incl. dataset checksum and retraining) passed on `main` (`fbc0681`)
-- Current blocker: `ANTHROPIC_API_KEY` not configured, so the live spike and live evaluation are pending (chat is built and tested offline). Knowledge sources and licences to be chosen by the owner (C3). Local machine needs the JVM socket-directory workaround to run the backend (see DEVELOPMENT.md).
+- Overall: Phase 1 mostly built.
+  - Done: auth and profile (PRs #3, #6), crop recommendation (#4), chatbot and Angular UI (#5), reminders (#8).
+  - Remaining: farms CRUD, password recovery and refresh tokens, weather (M4), and the chatbot live check.
+- Active phase: Phase 1. Next milestone: farms CRUD, then M4 weather and alerts.
+- Last verified update: 2026-11-18, `main` @ `090c127`.
+  - Reminders merged (PR #8); the Vercel website fix merged (PR #9).
+  - CI passed: backend 386, frontend 73, ML 73 tests.
+- Deployment: the website is live on Vercel (https://agrigenius-six.vercel.app). The backend, database and ML service are not hosted, so sign-in does not work online yet.
+- Overview documents: `docs/PROJECT_HANDBOOK.md` (complete) and `AI_CONTEXT.md` (AI brief).
+- Current blockers:
+  - `ANTHROPIC_API_KEY` is not configured, so the chat live spike and evaluation are pending.
+  - Knowledge sources still need the owner's choice (C3).
+  - No backend hosting has been chosen.
+  - The local machine needs the JVM socket-directory workaround (see DEVELOPMENT.md).
 
 ## Phase status
 

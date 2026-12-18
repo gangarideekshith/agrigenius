@@ -1,0 +1,206 @@
+=====================================================================
+ AgriGenius - how to START, USE and STOP the web app on Windows
+ (Windows PowerShell or the PowerShell terminal inside VS Code)
+=====================================================================
+
+The app has 4 parts that run at the same time:
+
+  1. PostgreSQL database   (Docker)          port 5432
+  2. ML service            (Python FastAPI)  port 8001
+  3. Backend               (Spring Boot)     port 8080
+  4. Frontend / website    (Angular)         port 4200  <- open this in your browser
+
+You need FOUR terminal windows/tabs (one per part), all opened in C:\dev\agrigenius.
+
+
+---------------------------------------------------------------------
+ A. ONE-TIME SETUP (do this only the first time, or after a fresh clone)
+---------------------------------------------------------------------
+
+A1. Make sure Docker Desktop is installed and RUNNING (whale icon in the taskbar).
+
+A2. Point Java to JDK 21 permanently (your JAVA_HOME currently points to a
+    JDK 17 folder that does not exist). Run once in PowerShell, then CLOSE
+    and REOPEN every terminal / VS Code:
+
+      [Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\Program Files\Java\jdk-21.0.12.1", "User")
+
+A3. Work around this PC's Java networking problem (Java cannot create socket
+    files under AppData\Local). Run once, then reopen terminals / VS Code:
+
+      New-Item -ItemType Directory -Force C:\dev\tmp | Out-Null
+      [Environment]::SetEnvironmentVariable("JDK_JAVA_OPTIONS", "-Djdk.net.unixdomain.tmpdir=C:\dev\tmp", "User")
+
+A4. Secrets. Open C:\dev\agrigenius\.env in VS Code and check these lines exist
+    (names only shown here - never share the values):
+
+      POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_PORT
+      DB_USERNAME, DB_PASSWORD
+      JWT_SECRET
+      ML_SERVICE_API_KEY        <- REQUIRED, the backend will not start without it
+
+    To make a random secret value, run this in PowerShell and copy the output:
+
+      $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+
+    The ML service needs the SAME key. Create the file
+    C:\dev\agrigenius\ml-service\.env with this one line
+    (use exactly the same value you put in ML_SERVICE_API_KEY):
+
+      ML_INTERNAL_API_KEY=<the same value as ML_SERVICE_API_KEY>
+
+    Optional - AI chat assistant (costs money per question). Add to the root .env:
+
+      CHAT_PROVIDER=anthropic
+      ANTHROPIC_API_KEY=<your Anthropic API key>
+
+    Without these two lines everything works, but the chat page says
+    "The chat assistant is not configured yet".
+
+A5. Train the crop model once (about 20 seconds):
+
+      cd C:\dev\agrigenius\ml-service
+      .\.venv\Scripts\python.exe -m training.train_crop_model --csv data/raw/Crop_recommendation.csv --out models/crop_recommendation --version 1.0.0 --data-label DEMO_PUBLIC_DATASET --seed 42
+
+    (If it says the version already exists, it is already trained - skip this.)
+
+A6. Install the website's packages once (and again after pulling new code):
+
+      cd C:\dev\agrigenius\frontend
+      npm.cmd ci
+
+    (Windows PowerShell blocks the npm/npx .ps1 scripts on this PC, so always
+     type npm.cmd and npx.cmd instead of npm and npx.)
+
+
+---------------------------------------------------------------------
+ B. START THE APP (every time) - in this order
+---------------------------------------------------------------------
+
+In VS Code: File > Open Folder > C:\dev\agrigenius.
+Then Terminal > New Terminal (make sure it says "powershell"), and press the
+"Split Terminal" button (or Ctrl+Shift+5) until you have 4 terminals.
+In plain Windows PowerShell: just open 4 PowerShell windows.
+
+---- Terminal 1: database (takes a few seconds, then the terminal is free) ----
+
+  cd C:\dev\agrigenius
+  docker compose --env-file .env -f infra/docker-compose.yml up -d
+  docker ps --filter name=agrigenius-postgres
+
+  Wait until the STATUS column says "(healthy)".
+
+---- Terminal 2: ML service (keeps running; leave this terminal open) ----
+
+  cd C:\dev\agrigenius\ml-service
+  .\.venv\Scripts\python.exe -m app
+
+  Ready when you see:  Uvicorn running on http://127.0.0.1:8001
+
+---- Terminal 3: backend (keeps running; first start can take ~1 minute) ----
+
+  cd C:\dev\agrigenius\backend
+  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+
+  Ready when you see:  Started AgriGeniusApplication in ... seconds
+  (The quotes around "-Dspring-boot.run.profiles=local" are required in PowerShell.)
+
+---- Terminal 4: website (keeps running) ----
+
+  cd C:\dev\agrigenius\frontend
+  $env:NG_CLI_ANALYTICS = 'false'; npx.cmd ng serve
+
+  (NG_CLI_ANALYTICS=false stops Angular asking a yes/no question about sending
+   usage data; without it the website waits for an answer and never starts.)
+
+  Ready when you see:  Local: http://localhost:4200/
+
+---- Open the app ----
+
+  Open http://localhost:4200 in Chrome/Edge.
+  Register a farmer account, sign in, then use Home, Crop advice, My profile and Chat.
+
+---- Optional quick checks (in any free terminal) ----
+
+  Invoke-RestMethod http://127.0.0.1:8001/health/ready     # ML service: status = ready
+  Invoke-RestMethod http://localhost:8080/actuator/health  # backend:    status = UP
+  # API documentation (local profile only): http://localhost:8080/swagger-ui.html
+
+
+---------------------------------------------------------------------
+ C. STOP THE APP when you are done - in this order
+---------------------------------------------------------------------
+
+  1. Terminal 4 (website):  click into it and press  Ctrl + C
+  2. Terminal 3 (backend):  press  Ctrl + C   (answer Y if asked "Terminate batch job?")
+  3. Terminal 2 (ML):       press  Ctrl + C
+  4. Terminal 1 (database): stop the database but KEEP your data:
+
+       cd C:\dev\agrigenius
+       docker compose --env-file .env -f infra/docker-compose.yml stop
+
+  5. (Optional) Quit Docker Desktop from the taskbar.
+
+  !! NEVER run "docker compose ... down -v" - the "-v" DELETES THE DATABASE
+     VOLUME and all your accounts and data.
+
+  You can also just close VS Code / the terminal windows after steps 1-4.
+
+
+---------------------------------------------------------------------
+ D. IF SOMETHING GOES WRONG
+---------------------------------------------------------------------
+
+* "The JAVA_HOME environment variable is not defined correctly"
+    -> Do step A2, then close and reopen the terminal / VS Code.
+    -> Quick fix for the current terminal only:
+         $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.12.1"
+
+* Backend fails with "Unable to establish loopback connection" or
+  "Connector ... failed to start"
+    -> Do step A3 and reopen the terminal. Quick fix for the current terminal only:
+         $env:JDK_JAVA_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\dev\tmp"
+
+* Backend says "Could not resolve placeholder" or "apiKey ... must not be blank"
+    -> A value is missing in C:\dev\agrigenius\.env (see A4), e.g. ML_SERVICE_API_KEY.
+
+* ML service refuses to start (internal_api_key)
+    -> ml-service\.env is missing ML_INTERNAL_API_KEY or it is too short (see A4).
+
+* /health/ready says "not_ready" / crop advice says the service is unavailable
+    -> Train the model (A5), restart the ML service, and check both keys are identical.
+
+* "Port 8080 (or 4200 / 8001) was already in use"
+    -> An old copy is still running. Find and stop it:
+         netstat -ano | findstr :8080
+         Stop-Process -Id <the number in the last column>
+       (Use :4200 or :8001 for the other parts.)
+
+* "ports are not available" when starting the database
+    -> Wait 5-10 seconds and run the docker compose up command again.
+
+* Database not healthy / docker command fails
+    -> Make sure Docker Desktop is running, then repeat Terminal 1.
+
+* "npx.ps1 cannot be loaded because running scripts is disabled"
+    -> Use npx.cmd / npm.cmd instead of npx / npm (no security setting needs changing).
+
+* Website keeps asking "Would you like to share pseudonymous usage data..."
+    -> Type N and press Enter, or start it with:
+         $env:NG_CLI_ANALYTICS = 'false'; npx.cmd ng serve
+
+* Website opens but sign-in / every page fails
+    -> The website must forward /api to the backend. frontend\angular.json now sets
+       "proxyConfig": "proxy.conf.json"; restart the website after pulling that change.
+
+* Website shows errors after pulling new code
+    -> cd C:\dev\agrigenius\frontend ; npm.cmd ci   then  npx.cmd ng serve  again.
+
+
+---------------------------------------------------------------------
+ E. RUN THE TESTS (optional)
+---------------------------------------------------------------------
+
+  cd C:\dev\agrigenius\backend   ; .\mvnw.cmd -B verify                 # needs Docker running
+  cd C:\dev\agrigenius\ml-service ; .\.venv\Scripts\python.exe -m pytest -q
+  cd C:\dev\agrigenius\frontend   ; npx.cmd ng test --watch=false ; npx.cmd ng build
