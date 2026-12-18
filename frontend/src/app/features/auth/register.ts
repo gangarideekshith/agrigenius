@@ -24,7 +24,7 @@ type TextField = 'fullName' | 'mobileNumber' | 'password' | 'email' | 'state' | 
   selector: 'app-register',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FieldError, ErrorBanner],
   template: `
-    <section class="auth-card card">
+    <section class="auth-card auth-register card">
       <h1>{{ 'register.title' | t }}</h1>
       <p class="muted">{{ 'register.subtitle' | t }}</p>
       <app-error-banner [error]="error()" />

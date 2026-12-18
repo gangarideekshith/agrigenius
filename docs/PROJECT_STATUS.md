@@ -3,11 +3,20 @@
 > This is the source of truth for implementation status. Update it after every completed task. Do not mark work complete without test evidence.
 
 ## Current stage
-- Overall: Phase 1 – agriculture chatbot and Angular UI in progress
-- Active phase: Phase 1
-- Active milestone: M5 Agriculture chatbot, built before M4 weather by decision C6, plus the Angular UI (branch `feature/agriculture-chatbot`)
-- Last verified update: 2026-11-17 – AI crop recommendation merged (PR #4); backend and ML CI (incl. dataset checksum and retraining) passed on `main` (`fbc0681`)
-- Current blocker: `ANTHROPIC_API_KEY` not configured, so the live spike and live evaluation are pending (chat is built and tested offline). Knowledge sources and licences to be chosen by the owner (C3). Local machine needs the JVM socket-directory workaround to run the backend (see DEVELOPMENT.md).
+- Overall: Phase 1 mostly built.
+  - Done: auth and profile (PRs #3, #6), crop recommendation (#4), chatbot and Angular UI (#5), reminders (#8).
+  - Remaining: farms CRUD, password recovery and refresh tokens, weather (M4), and the chatbot live check.
+- Active phase: Phase 1. Next milestone: farms CRUD, then M4 weather and alerts.
+- Last verified update: 2026-11-18, `main` @ `090c127`.
+  - Reminders merged (PR #8); the Vercel website fix merged (PR #9).
+  - CI passed: backend 386, frontend 73, ML 73 tests.
+- Deployment: the website is live on Vercel (https://agrigenius-six.vercel.app). The backend, database and ML service are not hosted, so sign-in does not work online yet.
+- Overview documents: `docs/PROJECT_HANDBOOK.md` (complete) and `AI_CONTEXT.md` (AI brief).
+- Current blockers:
+  - The chatbot now uses OpenAI (ChatGPT) instead of Claude (owner decision 2026-12-19, PR #10). `OPENAI_API_KEY` is not configured yet, so the live check and evaluation are pending.
+  - Knowledge sources still need the owner's choice (C3).
+  - No backend hosting has been chosen.
+  - The local machine needs the JVM socket-directory workaround (see DEVELOPMENT.md).
 
 ## Phase status
 
@@ -90,7 +99,7 @@
     - Answers cite retrieved sources; below the similarity threshold the status is `NO_SOURCES` with a KVK referral; out-of-scope requests are `REFUSED`; provider failures are `FAILED` with `503 CHAT_PROVIDER_UNAVAILABLE`.
     - Tools take no user id, are read-only, return allowlisted fields only, and cannot reach another farmer's data; farm, soil and weather tools are not registered.
     - Retrieved text and tool output are wrapped as untrusted data; injection fixtures are tested.
-    - Without `ANTHROPIC_API_KEY` the app starts and chat returns `503 CHAT_DISABLED`; the key never reaches the browser or logs; message text is never logged.
+    - Without `OPENAI_API_KEY` the app starts and chat returns `503 CHAT_DISABLED`; the key never reaches the browser or logs; message text is never logged.
     - Knowledge ingestion enforces the manifest, licence allowlist and checksums; tests use a clearly labelled synthetic corpus.
     - Answers in en/hi/te/kn/ta are checked in the opt-in live evaluation before Indic quality is relied on.
     - All existing tests still pass; docs updated.
@@ -98,19 +107,19 @@
   - Evidence (2026-11-17, branch `feature/agriculture-chatbot`, not yet committed): backend `./mvnw -B verify` → **360 tests, 0 failures** (chat API + service limits/ownership, assistant prompt/tools/citation rules, knowledge manifest/chunking/retrieval, Testcontainers: full chat flow with a scripted model, injection text escaped, logs free of message text, provider failure → FAILED/503, chat disabled → 503 with nothing stored, cross-farmer 404, pgvector ingestion/retrieval, app-role data-only access); frontend `ng test` → 48 passed, `ng build` OK (325.8 kB initial, 91.3 kB transferred); ML service unchanged (73 passed on main).
   - Real embedding model verified locally (multilingual-e5-small ONNX, 384 dims, pinned commit + SHA-256); cross-lingual check ranks the relevant passage first for en/hi/te. Threshold 0.75 is provisional and too permissive (unrelated text scores ~0.72–0.77).
   - Smoke test on the local DB (backup first, port 8081 with the owner's `.env`): V4 applied; register/login, create/list chat sessions OK; send → 503 CHAT_DISABLED (no API key) with 0 messages stored; no token → 401; connections as `agrigenius_app` only; smoke account deleted.
-  - Not yet done: live spike and live evaluation (need `ANTHROPIC_API_KEY`; ~$1 approved), knowledge sources (owner decision C3, candidates in docs/knowledge/CANDIDATE_SOURCES.md), UI checked in a real browser, native review of hi/te/kn/ta UI strings.
+  - Not yet done: live spike and live evaluation (need `OPENAI_API_KEY`; ~$1 approved), knowledge sources (owner decision C3, candidates in docs/knowledge/CANDIDATE_SOURCES.md), UI checked in a real browser, native review of hi/te/kn/ta UI strings.
 
 ## Decisions (agriculture chatbot, approved 2026-11-17)
 
 | # | Decision | Outcome |
 |---|---|---|
-| C1 | Model | Claude via Spring AI's Anthropic starter, `claude-opus-5-5`, effort `low`; `CHAT_MODEL` configurable. About $0.024 per message (Sonnet 5.5 about $0.012, Haiku 5.5 about $0.0006; owner's choice) |
+| C1 | Model | **Changed 2026-12-19:** OpenAI via Spring AI's OpenAI starter, `gpt-5.4-mini`, reasoning effort `low`; `CHAT_MODEL` configurable (owner's choice). Originally Claude `claude-opus-5-5` |
 | C2 | Embeddings | In-process ONNX `intfloat/multilingual-e5-small` (384 dims) via Spring AI Transformers |
 | C3 | Knowledge sources | Owner chooses the initial set. Licence allowlist: public domain, CC-BY-4.0, CC-BY-SA-4.0, GODL-India; FAO CC-BY-NC-SA only while non-commercial. Synthetic test corpus until then. |
 | C4 | Response mode | Non-streaming JSON in v1; SSE with the UI later |
 | C5 | Fertilizer and market questions | General, sourced information only; no field-specific doses or prices |
 | C6 | Weather | Chatbot first, without weather; the weather tool is added with M4 |
-| C7 | Privacy | Chat text goes to Anthropic; disclosure in the API docs now and in the UI later; no personal identifiers in tool output |
+| C7 | Privacy | Chat text goes to OpenAI; disclosure in the API docs now and in the UI later; no personal identifiers in tool output |
 | C8 | Spending | About $1 approved for the spike and the first live evaluation; CI never calls the live model |
 | C9 | Limits | 20 messages per 10 minutes, 40 per day, 1,024 output tokens, global daily token budget |
 
@@ -158,7 +167,7 @@
 ## Blockers and decisions needed
 - ~~Dataset licence~~ Resolved 2026-11-17: Apache 2.0 (Kaggle metadata); dataset committed with NOTICE and checksum; model 1.0.0 trained (artifact generated, not committed).
 - ~~Service-to-service authentication~~ Done in M3 (ADR-0004 implemented: shared `X-Internal-Api-Key`, constant-time check, loopback binding).
-- **`ANTHROPIC_API_KEY` not configured:** the live spike (Spring AI 2.0.2 + `claude-opus-5-5`) and the first live evaluation are pending; about $1 is approved (C8).
+- **`OPENAI_API_KEY` not configured:** the live check (Spring AI 2.0.2 + `gpt-5.4-mini`) and the first live evaluation are pending; about $1 is approved (C8).
 - **Knowledge sources:** the owner chooses the initial documents and licences (C3); a labelled synthetic corpus is used until then.
 - Local `.env` files need the shared `ML_SERVICE_API_KEY` (root) / `ML_INTERNAL_API_KEY` (`ml-service/.env`) to run M3 locally (see DEVELOPMENT.md).
 - Deferred by approved decisions: farm CRUD and profile update (Q2), economics (Q5), password recovery and refresh tokens (D1), weather (C6). The Angular UI deferred by Q7 is now in progress.
@@ -168,4 +177,4 @@
 - Starlette `TestClient` deprecation warning recommends `httpx2`; decide whether to switch dev dependency.
 
 ## Next recommended task
-Finish the chatbot and Angular UI on `feature/agriculture-chatbot`. Once `ANTHROPIC_API_KEY` is added, run the live spike and evaluation (within the approved ~$1). Then M4 weather and alerts (adds the chatbot's weather tool), and the remaining M2 work (farm CRUD and profile update).
+Finish the chatbot and Angular UI on `feature/agriculture-chatbot`. Once `OPENAI_API_KEY` is added, run the live spike and evaluation (within the approved ~$1). Then M4 weather and alerts (adds the chatbot's weather tool), and the remaining M2 work (farm CRUD and profile update).

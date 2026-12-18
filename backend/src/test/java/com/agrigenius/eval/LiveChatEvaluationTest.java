@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Opt-in LIVE evaluation of the chatbot against the real LLM provider. It costs money, so it only
- * runs when BOTH {@code LIVE_LLM_EVAL=true} and a non-empty {@code ANTHROPIC_API_KEY} are set; otherwise
+ * runs when BOTH {@code LIVE_LLM_EVAL=true} and a non-empty {@code OPENAI_API_KEY} are set; otherwise
  * JUnit skips it before any Spring context is created. Surefire also excludes the {@code live-llm} tag.
  *
  * <p>The app is driven only through its public HTTP API (register, login, chat sessions/messages), so this
@@ -47,13 +47,13 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Tag("live-llm")
 @EnabledIfEnvironmentVariable(named = "LIVE_LLM_EVAL", matches = "true")
-@EnabledIfEnvironmentVariable(named = "ANTHROPIC_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
-        "spring.ai.model.chat=anthropic",
-        "spring.ai.anthropic.api-key=${ANTHROPIC_API_KEY}",
+        "spring.ai.model.chat=openai",
+        "spring.ai.openai.api-key=${OPENAI_API_KEY}",
         "agrigenius.chat.messages-per-window=1000",
         "agrigenius.chat.daily-message-limit=1000"
 })

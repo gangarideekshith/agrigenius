@@ -16,6 +16,12 @@ const SESSION: ChatSession = {
   lastMessageAt: null,
 };
 
+/** The send endpoint's real shape (API_CONTRACT): no role, and the user message has only id, content and time. */
+function sent(partial: Partial<ChatMessage>) {
+  const { role: _role, ...rest } = msg(partial);
+  return rest;
+}
+
 function msg(partial: Partial<ChatMessage>): ChatMessage {
   return { id: 'm', role: 'ASSISTANT', status: 'OK', content: '', sources: [], toolsUsed: [], createdAt: '2026-11-17T09:01:00Z', ...partial };
 }
@@ -83,8 +89,8 @@ describe('ChatPage', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ content: 'My paddy leaves have <b>brown</b> spots' });
     req.flush({
-      userMessage: msg({ id: 'u1', role: 'USER', content: 'My paddy leaves have <b>brown</b> spots' }),
-      assistantMessage: msg({
+      userMessage: { id: 'u1', content: 'My paddy leaves have <b>brown</b> spots', createdAt: '2026-11-17T09:01:00Z' },
+      assistantMessage: sent({
         id: 'a1',
         content: '<img src=x onerror=alert(1)> It may be brown spot.',
         sources: [
@@ -98,6 +104,10 @@ describe('ChatPage', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('img')).toBeNull(); // content rendered as text, never HTML
+    // The response carries no role: the page must still show a "You" bubble and an "AgriGenius" bubble.
+    expect(el.querySelector('.message-USER')!.textContent).toContain('My paddy leaves have <b>brown</b> spots');
+    expect(el.querySelector('.message-ASSISTANT')!.textContent).toContain('It may be brown spot.');
+    expect(el.querySelector('.message-undefined')).toBeNull();
     expect(el.textContent).toContain('<img src=x onerror=alert(1)> It may be brown spot.');
     expect(el.textContent).toContain('Confirm with your local KVK.');
     expect(el.textContent).toContain('37 questions left today');
@@ -112,8 +122,8 @@ describe('ChatPage', () => {
     fixture.componentInstance.draft.set('What is the market price of cotton today?');
     fixture.componentInstance.send();
     http.expectOne('/api/chat/sessions/s1/messages').flush({
-      userMessage: msg({ id: 'u2', role: 'USER', content: 'What is the market price of cotton today?' }),
-      assistantMessage: msg({ id: 'a2', status: 'NO_SOURCES', content: '' }),
+      userMessage: { id: 'u2', content: 'What is the market price of cotton today?', createdAt: '2026-11-17T09:01:00Z' },
+      assistantMessage: sent({ id: 'a2', status: 'NO_SOURCES', content: '' }),
       usage: { remainingMessagesToday: 36 },
     });
     await fixture.whenStable();

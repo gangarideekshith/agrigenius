@@ -54,14 +54,25 @@ spring:
   # answer 503 CHAT_DISABLED.
   ai:
     model:
-      chat: ${CHAT_PROVIDER:none}               # anthropic | none
+      chat: ${CHAT_PROVIDER:none}               # openai | none
       embedding: ${EMBEDDING_PROVIDER:none}     # e5-onnx | none (custom ONNX model, ADR-0006)
-    anthropic:
-      api-key: ${ANTHROPIC_API_KEY:}
+      # The OpenAI starter would otherwise also switch on image, audio and moderation models
+      # (matchIfMissing=true) and demand a key at startup. AgriGenius uses only chat.
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+    # OpenAI-compatible chat API. Defaults to OpenAI; set CHAT_BASE_URL to use another provider that
+    # speaks the same protocol, e.g. Google Gemini's free tier:
+    # https://generativelanguage.googleapis.com/v1beta/openai (with CHAT_MODEL=gemini-3.5-flash-lite).
+    openai:
+      api-key: ${CHAT_API_KEY:${OPENAI_API_KEY:}}
+      base-url: ${CHAT_BASE_URL:https://api.openai.com/v1}
       chat:
         options:
-          model: ${CHAT_MODEL:claude-opus-5-5}
-          max-tokens: ${CHAT_MAX_OUTPUT_TOKENS:1024}
+          model: ${CHAT_MODEL:gpt-5.4-mini}
+          max-completion-tokens: ${CHAT_MAX_OUTPUT_TOKENS:1024}
     vectorstore:
       type: ${VECTOR_STORE_TYPE:none}            # pgvector | none (needs EMBEDDING_PROVIDER=e5-onnx)
       pgvector:
@@ -151,7 +162,7 @@ agrigenius:
       per-user-per-hour: 30
   chat:
     # Decisions C1, C9. Limits apply per farmer unless stated otherwise.
-    effort: ${CHAT_EFFORT:low}
+    effort: ${CHAT_EFFORT:low}    # OpenAI reasoning effort: none | minimal | low | medium | high
     messages-per-window: ${CHAT_MESSAGES_PER_10_MIN:20}
     window: 10m
     daily-message-limit: ${CHAT_DAILY_MESSAGE_LIMIT:40}

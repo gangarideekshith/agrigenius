@@ -351,9 +351,9 @@ All endpoints require a Bearer token with role `FARMER`. Every query is scoped t
 | 409 | `CHAT_SESSION_FULL` | Sending to a session that already holds 200 messages |
 | 503 | `CHAT_PROVIDER_UNAVAILABLE` | LLM provider down or timed out; the question is kept and a FAILED answer is stored |
 | 503 | `CHAT_BUDGET_EXHAUSTED` | The global daily token budget (`CHAT_DAILY_TOKEN_BUDGET`) is spent |
-| 503 | `CHAT_DISABLED` | No provider configured (`ANTHROPIC_API_KEY` empty) |
+| 503 | `CHAT_DISABLED` | No provider configured (`CHAT_PROVIDER` is not `openai` or `OPENAI_API_KEY` is empty) |
 
-**Privacy (decision C7):** the text of chat messages is sent to the LLM provider (Anthropic) to generate answers. Tools never return the farmer's mobile number or email, and message text is never written to logs.
+**Privacy (decision C7):** the text of chat messages is sent to the configured LLM provider (OpenAI by default, or Google Gemini when `CHAT_BASE_URL` points to it) to generate answers. Tools never return the farmer's mobile number or email, and message text is never written to logs.
 
 ## Reminders and notifications (alarm & reminder system)
 

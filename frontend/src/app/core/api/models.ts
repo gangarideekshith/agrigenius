@@ -148,9 +148,18 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+/** The send endpoint returns both messages without `role` (API_CONTRACT); the user message has no status either. */
+export interface SentUserMessage {
+  id: string;
+  content: string;
+  createdAt: string;
+}
+
+export type SentAssistantMessage = Omit<ChatMessage, 'role'>;
+
 export interface SendMessageResponse {
-  userMessage: ChatMessage;
-  assistantMessage: ChatMessage;
+  userMessage: SentUserMessage;
+  assistantMessage: SentAssistantMessage;
   usage: { remainingMessagesToday: number | null };
 }
 

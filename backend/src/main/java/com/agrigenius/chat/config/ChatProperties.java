@@ -12,7 +12,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "agrigenius.chat")
 public record ChatProperties(
-        @NotBlank @Pattern(regexp = "low|medium|high") String effort,
+        @NotBlank @Pattern(regexp = "none|minimal|low|medium|high") String effort,
         @Min(1) int messagesPerWindow,
         @NotNull Duration window,
         @Min(1) int dailyMessageLimit,

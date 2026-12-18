@@ -41,11 +41,11 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- AI agriculture chatbot (ADR-0006): Claude via the official Anthropic SDK, in-process
+        <!-- AI agriculture chatbot (ADR-0006): OpenAI (ChatGPT) chat models, in-process
              multilingual embeddings (ONNX), and pgvector retrieval. -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-anthropic</artifactId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.ai</groupId>
